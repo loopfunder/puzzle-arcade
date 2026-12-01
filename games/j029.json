@@ -1,0 +1,19 @@
+{
+  "id": "j029",
+  "title": "Three Islands of Light",
+  "instruction": "Collect both sparks in each wing. Follow the arrows, and make the far crossing count.",
+  "rows": [
+    "g...##...g",
+    ".##..>.#..",
+    "g...##....",
+    "###.##.#g.",
+    "..@..#....",
+    ".#...<.###",
+    "...#.#####",
+    "##...#####",
+    "g..#.#####",
+    "...g.#####"
+  ],
+  "rules": ["P gem -> . P", "P arrow -> . P"],
+  "win": "no gems left"
+}
