@@ -1,0 +1,17 @@
+{
+  "id": "j018",
+  "title": "Afterglow Switchyard",
+  "instruction": "Touch a spark to carry one charge. Each door spends it. Reach the far pad.",
+  "rows": [
+    "g..#...@",
+    ".#...#..",
+    "...#....",
+    "##D#####",
+    "....#...",
+    ".#..D...",
+    "...##.#.",
+    "g...#..o"
+  ],
+  "rules": ["P gem -> . held", "held door -> . bare"],
+  "win": "player on pad"
+}
