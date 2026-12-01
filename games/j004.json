@@ -1,0 +1,16 @@
+{
+  "id": "j004",
+  "title": "Dock shift",
+  "instruction": "Guide the parcel onto the pad.",
+  "rows": [
+    "....##",
+    "#.@...",
+    ".##...",
+    "...#.b",
+    ".#...o"
+  ],
+  "rules": [
+    "P box clear -> . P box"
+  ],
+  "win": "all boxes on pads"
+}
