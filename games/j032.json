@@ -1,0 +1,19 @@
+{
+  "id": "j032",
+  "title": "The Folded Index",
+  "instruction": "Carry one key at a time. Check each newly opened stack for a shorter errand before returning to the reading room.",
+  "rows": [
+    "k...#..k##",
+    "..#.#.#..#",
+    "#...D..#.#",
+    "#.#.##...#",
+    "....###...",
+    ".@.#####D#",
+    "...#.D....",
+    "#k##.##...",
+    "####o#k..#",
+    "######...#"
+  ],
+  "rules": ["bare key -> . held", "held door -> . bare"],
+  "win": "player on pad"
+}
