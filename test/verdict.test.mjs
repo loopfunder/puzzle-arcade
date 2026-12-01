@@ -14,15 +14,11 @@ test('base specs, registry, strict bytes and final verdict fail closed across ac
   const gate = join(dir, 'gate.json'), file = join(dir, 'submission.json');
   const record = { kind: 'add', item_id: 'j004', path: 'games/j004.json', file: 'submission.json' };
   writeFileSync(gate, JSON.stringify(record));
-  const game = {
-    id: 'j004',
-    title: 'Eastbound',
-    instruction: 'Cross the gate to the pad.',
-    rows: ['@..>o'],
-    rules: ['P arrow -> . P'],
-    win: 'player on pad',
-  };
-  const args = ['--gate', gate, '--out', dir], base = ['--existing', 'games', '--specs', 'desk/items'];
+  const game = JSON.parse(readFileSync('test/fixtures/cabinets/j004.json'));
+  const peers = join(dir,'games');
+  mkdirSync(peers);
+  writeFileSync(join(peers,'j001.json'),readFileSync('games/j001.json'));
+  const args = ['--gate', gate, '--out', dir], base = ['--existing', peers, '--specs', 'desk/items'];
   const final = () => invoke('final', ['--out', dir, '--stage', 'game']);
   assert.equal(final().status, 1);
   writeFileSync(join(dir, 'verdict.json'), JSON.stringify({ stage: 'gate', accepted: true }));
@@ -30,13 +26,13 @@ test('base specs, registry, strict bytes and final verdict fail closed across ac
   writeFileSync(file, JSON.stringify(game));
   const good = invoke('game', [...args, ...base]);
   assert.equal(good.status, 0, good.stdout + good.stderr);
-  assert.match(good.stdout, /ACCEPTED: j004 \(5 x 1, 4 moves, 5 positions\)/);
+  assert.match(good.stdout, /ACCEPTED: j004 \(5 x 5, 12 moves, 124 positions\)/);
   assert.equal(final().status, 0);
   const merged = JSON.parse(readFileSync('games/j001.json'));
   for (
     const [raw, opts, reason] of [
       [JSON.stringify({ ...merged, id: 'j004' }), base, /copy of games\/j001/],
-      [JSON.stringify({ ...game, rows: ['@>o'] }), base, /at least 4/],
+      [JSON.stringify({ ...game, rows: ['@g'] }), base, /at least 10/],
       [JSON.stringify({ ...game, spec: { min_moves: 0 } }), base, /unknown game field/],
       [JSON.stringify(game), ['--existing', 'games'], /requires/],
       [JSON.stringify(game), ['--specs', 'desk/items'], /requires/],

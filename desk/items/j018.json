@@ -1,15 +1,36 @@
 {
   "item_id": "j018",
-  "title": "A double take",
-  "brief": "Build a one-screen game in games/j018.json. Fit within 8 by 8 cells. The shortest win must take at least 9 inputs. Try a key on a side path or two gems in separate rooms. Read docs/FORMAT.md and run node tools/desk-check/local.mjs games/j018.json.",
-  "acceptance": "One original game matching docs/FORMAT.md. Every listed rewrite is necessary for a win. The checker must print ACCEPTED. A game that passes is merged automatically; nobody reviews it by hand.",
-  "points": 20,
+  "title": "Battery hall",
+  "brief": "Build a hall with spark-powered doorways. Alternate charging and spending as the player crosses between rooms. Fit 8 by 8 and reach at least 21 squares, including 6 three-way or four-way junctions. Require at least 14 moves to win, with 4 tile-rule inputs on every shortest win. See docs/FORMAT.md and run node tools/desk-check/local.mjs games/j018.json.",
+  "acceptance": "standard cabinet. Fit 8 by 8 and reach at least 21 squares, including 6 three-way or four-way junctions. Require at least 14 moves to win, with 4 tile-rule inputs on every shortest win. Reach 80 or more positions, within the 12,000-position search limit. Make every rule essential and keep at least 12% layout distance from each accepted cabinet. The checker must print ACCEPTED.",
+  "points": 3,
   "slot_path": "games/j018.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
     "max_width": 8,
     "max_height": 8,
-    "min_moves": 9
+    "min_moves": 14,
+    "min_cells": 21,
+    "min_junctions": 6,
+    "min_interactions": 4,
+    "min_states": 80,
+    "min_distance": 12
+  },
+  "detail": {
+    "summary": "Build a hall with spark-powered doorways. Alternate charging and spending as the player crosses between rooms.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 18,
+      "model": "standard",
+      "why": "Balance intersections and object placement, then replay the shortest route."
+    },
+    "preview": "thumbs/slot-j018.svg",
+    "needs": [
+      "Fit 8 by 8 and reach at least 21 squares, including 6 three-way or four-way junctions.",
+      "Require at least 14 moves to win, with 4 tile-rule inputs on every shortest win.",
+      "Reach 80 or more positions, within the 12,000-position search limit.",
+      "Make every rule essential and keep at least 12% layout distance from each accepted cabinet."
+    ]
   }
 }

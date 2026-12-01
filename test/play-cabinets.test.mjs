@@ -58,7 +58,15 @@ test('all seed wins through keyboard and direction buttons, deep links, blocked 
     id: 'j005', title: 'Key Spark', instruction: 'Use the key to take the spark.',
     rows: ['@k..g'], rules: ['bare key -> . held', 'held gem -> . bare'], win: 'no gems left',
   }) });
-  const { index } = buildGamesIndex(entries);
+  const { index } = buildGamesIndex(entries.slice(0,3));
+  // Two tiny mechanics demos are playable engine fixtures.
+  const {judge} = await import('../tools/desk-check/game.mjs');
+  for (const e of entries.slice(3)) {
+    const g = JSON.parse(e.text);
+    index.games.push({...g,...judge(e.text,{expectedId:g.id,spec:{max_width:7,max_height:7,min_moves:1}}),
+      rules:g.rules,tier:'starter',author:'guest',preview:'thumbs/'+g.id+'.svg'});
+  }
+  index.open = index.open.filter(s => !index.games.some(g=>g.id===s.id));
   const paths = { ...routes, j004: 'durrrr', j005: 'rrrr' };
   const skipGame = new Element();
   globalThis.document = {
@@ -77,13 +85,31 @@ test('all seed wins through keyboard and direction buttons, deep links, blocked 
   await import('../src/main.js');
   assert.equal(el('title').textContent, 'Glacier Relay');
   assert.equal(el('cabinets').children.length, 5);
+  assert.equal(el('open-slots').children.length,28);
+  for(const tier of ['starter','standard','showcase']) {
+    el('tier-filter').value=tier;
+    el('tier-filter').onchange();
+    const slots=index.open.filter(s=>s.tier===tier);
+    assert.equal(el('open-slots').children.length,slots.length);
+    for (const [n,slot] of slots.entries()) {
+      const [img,meta,title,summary,details,link]=el('open-slots').children[n].children;
+      assert.equal(img.src,'./'+slot.preview);
+      assert.ok(meta.textContent.includes(slot.effort.minutes+' min'));
+      assert.equal(title.textContent,slot.title);
+      assert.equal(summary.textContent,slot.summary);
+      assert.equal(details.children[1].children.length,slot.needs.length+1);
+      assert.equal(link.href,'https://loopfunder.com/help-build/puzzle-arcade');
+    }
+  }
   const key = (key) => el('board').listeners.keydown({ key, preventDefault() {} });
-  for (const [i, g] of index.games.entries()) {
-    const c = el('cabinets').children[i];
+  for (const g of index.games) {
+    const c = el('cabinets').children.find(card=>card.href==='#'+g.id);
     c.onclick({ currentTarget: c, preventDefault() {} });
     assert.equal(location.hash, '#' + g.id);
     assert.equal(c.attrs['aria-current'], 'true');
     assert.equal(el('board').focused, true);
+    assert.equal(el('solution').textContent.replaceAll(' ','').length,g.moves);
+    assert.ok(el('route-note').textContent.includes(g.junctions+' junctions'));
     const route = paths[g.id];
     assert.equal(el('credit').textContent, 'By ' + g.author);
     for (const mode of ['buttons', 'keyboard']) {
@@ -127,4 +153,13 @@ test('all seed wins through keyboard and direction buttons, deep links, blocked 
   assert.equal(location.hash, '#j002');
   assert.equal(el('moves').textContent, 1);
   assert.equal(el('board').focused, true);
+  const founders = buildGamesIndex(entries.slice(0,3)).index;
+  globalThis.fetch = async () => ({ok:true,json:async()=>founders});
+  location.hash = '';
+  el('tier-filter').value = 'all';
+  await import('../src/main.js?founders');
+  assert.equal(el('cabinets').children[0].href,'#j003');
+  assert.equal(el('title').textContent,'Glacier Relay');
+  assert.deepEqual(el('open-slots').children.map(card=>card.children[0].src),
+    founders.open.map(slot=>'./'+slot.preview));
 });

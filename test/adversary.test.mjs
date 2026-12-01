@@ -19,7 +19,8 @@ const vocabulary = {
 const ruleFor = (kind, choice = 0) => vocabulary[kind][choice];
 const goals = ['player on pad', 'no gems left', 'all boxes on pads'];
 const dirs = [[1, 0, '>'], [-1, 0, '<'], [0, 1, 'v'], [0, -1, '^']];
-const warm = loadSpec('desk/items', 'j004');
+// Isolate the original format and solver boundaries from the admission floor.
+const warm = {max_width:7,max_height:7,min_moves:4};
 const submission = (rows = ['@..>o'], rules = [ruleFor('>')], win = goals[0], id = 'j004') =>
   ({ id, title: 'Gate Run', instruction: 'Reach the marked pad.', rows, rules, win });
 const validate = (game, spec = warm) => judge(JSON.stringify(game), { expectedId: game.id, spec });
@@ -230,11 +231,12 @@ function localFixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const dir of ['tools/desk-check', 'src', 'desk', 'games']) {
     mkdirSync(join(root, dir), { recursive: true });
+    if (dir === 'games') continue;
     cpSync(dir, join(root, dir), { recursive: true, filter: (path) => !path.endsWith('/test') });
   }
   cpSync('package.json', join(root, 'package.json'));
   const file = join(root, 'games/j004.json');
-  writeFileSync(file, JSON.stringify(submission()));
+  writeFileSync(file, readFileSync('test/fixtures/cabinets/j004.json'));
   const check = (...options) => spawnSync(process.execPath, [...options, 'tools/desk-check/local.mjs', file], {
     cwd: root, env: { ...process.env, TMPDIR: root }, encoding: 'utf8', timeout: 20000,
   });
@@ -287,12 +289,16 @@ function cliFixture(t) {
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   const file = join(folder, 'submission.json'), gate = join(folder, 'gate.json');
   const summary = join(folder, 'summary.md');
-  const check = (data, id = 'j004', existing = 'games') => {
+  const specs = join(folder,'items'), empty = join(folder,'games');
+  mkdirSync(specs); mkdirSync(empty);
+  const check = (data, id = 'j004', existing = empty) => {
+    const spec = {...loadSpec('desk/items',id),min_moves:4,min_interactions:1,min_junctions:1,min_states:1,min_cells:1};
+    writeFileSync(join(specs,id+'.json'), JSON.stringify({item_id:id,spec}));
     writeFileSync(file, data);
     writeFileSync(gate, JSON.stringify({ kind: 'add', file: 'submission.json', item_id: id, path: 'games/' + id + '.json' }));
     writeFileSync(summary, '');
     const result = spawnSync(process.execPath, ['tools/desk-check/game.mjs', '--gate', gate,
-      '--specs', 'desk/items', '--existing', existing, '--out', folder], {
+      '--specs', specs, '--existing', existing, '--out', folder], {
       env: { ...process.env, GITHUB_STEP_SUMMARY: summary }, timeout: 20000, encoding: 'utf8',
     });
     assert.ifError(result.error);
@@ -308,7 +314,7 @@ function cliFixture(t) {
 
 test('gate-file check accepts exactly 4096 bytes and rejects malformed, huge or non-UTF-8 files cleanly', (t) => {
   const check = cliFixture(t);
-  const legal = JSON.stringify(submission());
+  const legal = JSON.stringify(JSON.parse(readFileSync('test/fixtures/cabinets/j004.json')));
   assert.equal(check(legal.padEnd(4096, ' ')).status, 0);
   const attacks = [
     ['empty file', Buffer.alloc(0), /unexpected token/],
@@ -389,13 +395,14 @@ test('prose, exact JSON fields, rows and vocabulary enforce both sides of their 
   assert.throws(() => parseStrictJson('{"p":[[[[]]]]}', { maxDepth: 4 }), /nesting deeper than 4/);
 });
 
-test('each actual tier accepts its exact shortest win and full dimensions', () => {
+test('solver accepts exact shortest wins and maximum dimensions at each board size', () => {
   for (const [id, rows, rule, win, moves] of [
     ['j004', ['@..>o##'], ruleFor('>'), goals[0], 4],
     ['j014', ['@.......', '#######.', '#######g'], ruleFor('g'), goals[1], 9],
     ['j024', ['@.........', '#########.', '#####g....'], ruleFor('g'), goals[1], 15],
   ]) {
-    const spec = loadSpec('desk/items', id);
+    const {max_width,max_height} = loadSpec('desk/items', id);
+    const spec = {max_width,max_height,min_moves:moves};
     while (rows.length < spec.max_height) rows.push('#'.repeat(spec.max_width));
     const game = submission(rows, [rule], win, id);
     const actual = validate(game, spec);

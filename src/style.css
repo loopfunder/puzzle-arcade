@@ -100,3 +100,16 @@ footer nav { flex-wrap:wrap; font:450 .8rem system-ui,sans-serif }
   .cabinet { grid-template-columns:94px 1fr } footer.wrap { align-items:start; flex-direction:column; gap:14px }
 }
 @media(prefers-reduced-motion:reduce) { .cabinet { transition:none } }
+
+.commissions { margin:3rem 0; border-top:1px solid var(--line); padding-top:1.5rem }
+.commissions h2 { font:600 2rem var(--serif) }
+.commissions label { display:inline-block; margin:1rem .5rem 1rem 0 }
+.commissions select { padding:.4rem; color:var(--ink); background:var(--panel); font:inherit }
+#open-slots { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:1rem; align-items:start }
+#open-slots article { padding:1rem; background:var(--panel); border:1px solid var(--line); border-radius:6px }
+#open-slots img { width:100%; height:110px; background:#182c2b; border-radius:4px }
+#open-slots h3 { margin:.5rem 0; font:600 1.4rem var(--serif) }
+#open-slots a { display:inline-block; margin-top:.8rem; color:var(--accent) }
+#route-note { color:var(--soft); font-size:.9rem }
+.art { object-fit:contain }
+#solution { font:1.15rem/1.8 var(--mono); word-spacing:.4rem; color:var(--accent) }

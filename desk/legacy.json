@@ -1,0 +1,26 @@
+{
+  "j003": {
+    "sha256": "88edd76c5d7561c5b5c1a7a4506eb0758e95bbda867e49047eb15008d7409cbc",
+    "spec": {
+      "max_width": 10,
+      "max_height": 10,
+      "min_moves": 15
+    }
+  },
+  "j002": {
+    "sha256": "f1a720f25861c0836f5aed9846417a2ab940fd813682ad8ddac7192a6abab149",
+    "spec": {
+      "max_width": 8,
+      "max_height": 8,
+      "min_moves": 9
+    }
+  },
+  "j001": {
+    "sha256": "6071fa5d1adaf89e5abaa79c95557d28bc3f9799a719380670a7f43b60c2089a",
+    "spec": {
+      "max_width": 7,
+      "max_height": 7,
+      "min_moves": 4
+    }
+  }
+}

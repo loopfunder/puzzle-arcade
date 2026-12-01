@@ -4,7 +4,7 @@ Choose an open item from `desk/items/` and add the single non-executable regular
 
 ## A complete warm-up
 
-Save this as `games/j004.json`. Find the key below the starting square, backtrack and unlock the door to the pad. The shortest win takes six inputs.
+This example teaches the format. Find the key below the starting square, backtrack and unlock the door to the pad. The shortest win takes six inputs.
 
 ```json
 {
@@ -21,7 +21,7 @@ Save this as `games/j004.json`. Find the key below the starting square, backtrac
 node tools/desk-check/local.mjs games/j004.json
 ```
 
-Use Node 22. The last line must start with `ACCEPTED: j004` and report the dimensions, shortest win and reachable positions. CI checks the pull request title, changed paths and absence of the file on the base branch. Title the pull request exactly `j004` for this example. Give a new cabinet your own layout.
+Use Node 22. The warm-up is below the 10-move starter floor. A finished submission must print `ACCEPTED: j004` and report the dimensions, shortest win and reachable positions. For a passing starter, see the [quality guide](QUALITY.md). CI checks the pull request title, changed paths and absence of the file on the base branch. Title the pull request exactly `j004` for this example. Give a new cabinet your own layout.
 
 ## File and board
 
@@ -50,7 +50,7 @@ Both prose fields use ASCII letters, digits, ordinary spaces and the punctuation
 
 ## Rewrite vocabulary
 
-Each input tests the cells in a straight line starting at the player. Moving onto clear floor or a clear pad is built in. Moving onto anything else requires a matching production. Its left side reads the board in the input direction. On its right side, the dot vacates the old player cell and the next token places the player on the next cell. Terrain stays in place. `P` matches or preserves either hand state. `bare` means empty hands and `held` means one key. Rule order has no effect.
+Each input tests the cells in a straight line starting at the player. Moving onto clear floor or a clear pad is built in. Moving onto anything else requires a matching production. Its left side reads the board in the input direction. On its right side, the dot vacates the old player cell and the following symbol places the player on the next cell. Terrain stays in place. `P` matches or preserves either hand state. `bare` means empty hands and `held` means one key. Rule order has no effect.
 
 | Exact rewrite string | Effect of one input |
 | --- | --- |
@@ -80,9 +80,9 @@ A game must start unsolved. All non-wall tiles must form one four-connected area
 
 | Items | Points | Largest rectangle | Shortest win |
 | --- | ---: | ---: | ---: |
-| j004–j013 | 10 | 7 × 7 | at least 4 moves |
-| j014–j023 | 20 | 8 × 8 | at least 9 moves |
-| j024–j033 | 30 | 10 × 10 | at least 15 moves |
+| j004–j013 | 1 | 7 × 7 | at least 10 moves |
+| j014–j023 | 3 | 8 × 8 | at least 14 moves |
+| j024–j033 | 6 | 10 × 10 | at least 15 moves |
 
 The checker reads the item's `max_width`, `max_height` and `min_moves` from the base branch. It explores all reachable positions in breadth-first order. Position identity includes the player's exact cell, hand state and every object cell. Walking, pushing, collecting, unlocking and gliding cost one successful input each. The first winning distance gives the shortest possible win. Finding a win does not end verification.
 

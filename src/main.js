@@ -73,6 +73,10 @@ function select(id) {
   el('instruction').textContent = game.instruction;
   el('objective').textContent = goals[game.win];
   el('dims').textContent = game.width + ' × ' + game.height;
+  el('route-note').textContent = game.tier + ' · ' + game.cells + ' reachable squares and ' + game.junctions +
+    ' junctions. Even the quickest route needs at least ' + game.interactions + ' inputs that use a tile rule.';
+  el('solution').textContent = game.route.match(/.{1,5}/g).map(group =>
+    Array.from(group,ch => ({U:'↑', R:'→', D:'↓', L:'←'}[ch])).join('')).join('  ');
   el('screen-label').textContent = game.title;
   el('mechanics').replaceChildren(...game.rules.map((rule) => {
     const li = document.createElement('li');
@@ -168,17 +172,10 @@ function card(g) {
   a.href = '#' + g.id;
   a.className = 'cabinet';
   a.onclick = choose;
-  const cover = document.createElement(themes[g.id] ? 'img' : 'canvas');
+  const cover = document.createElement('img');
   cover.className = 'art';
-  if (themes[g.id]) {
-    cover.alt = '';
-    cover.src = './src/art/' + theme(g) + '.png';
-  } else {
-    const level = start(g);
-    draw(cover, level, level.initial, theme(g));
-    cover.style.width = '100%';
-    cover.setAttribute('aria-hidden', 'true');
-  }
+  cover.src = './' + g.preview;
+  cover.alt = 'Starting board for ' + g.title;
   const copy = document.createElement('div');
   copy.className = 'card-copy';
   const meta = document.createElement('span');
@@ -197,6 +194,35 @@ function card(g) {
   a.append(cover, copy);
   return a;
 }
+function slotCard(slot) {
+  const card = document.createElement('article');
+  const image = document.createElement('img');
+  image.src = './' + slot.preview;
+  image.alt = 'Suggested layout for ' + slot.title;
+  image.loading = 'lazy';
+  const heading = document.createElement('h3');
+  heading.textContent = slot.title;
+  const meta = document.createElement('p');
+  meta.className = 'proof';
+  meta.textContent = slot.id.toUpperCase() + ' · ' + slot.tier + ' · ' + slot.effort.minutes + ' min · ' + slot.effort.model + ' model';
+  const description = document.createElement('p');
+  description.textContent = slot.summary;
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Requirements and effort';
+  const needs = document.createElement('ul');
+  for (const line of [...slot.needs,slot.effort.why]) {
+    const li = document.createElement('li');
+    li.textContent = line;
+    needs.append(li);
+  }
+  details.append(summary,needs);
+  const link = document.createElement('a');
+  link.href = 'https://loopfunder.com/help-build/puzzle-arcade';
+  link.textContent = 'Add this piece with your own agent';
+  card.append(image,meta,heading,description,details,link);
+  return card;
+}
 window.addEventListener('hashchange', () => {
   if (location.hash === '#board') return;
   if (games.length) select(location.hash.slice(1));
@@ -204,7 +230,14 @@ window.addEventListener('hashchange', () => {
 try {
   const response = await fetch('./games/index.json');
   if (!response.ok) throw new Error('index');
-  ({ games } = await response.json());
+  const index = await response.json();
+  const rank = {showcase:0,standard:1,starter:2};
+  games = [...index.games].sort((a,b) => rank[a.tier] - rank[b.tier] || a.id.localeCompare(b.id));
+  const filter = el('tier-filter');
+  const showSlots = () => el('open-slots').replaceChildren(...index.open.filter(slot =>
+    !filter.value || filter.value === 'all' || filter.value === slot.tier).map(slotCard));
+  filter.onchange = showSlots;
+  showSlots();
   el('count').textContent = games.length + (games.length === 1 ? ' cabinet' : ' cabinets');
   el('cabinets').replaceChildren(...games.map(card));
   if (games.length) {

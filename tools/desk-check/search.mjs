@@ -4,10 +4,13 @@ export const MAX_STATES = 12000;
 const key = (s) => s.player + '/' + Number(s.held) + '/' + s.objects;
 
 // Each legal input costs one. A terminal vertex has no outgoing edges.
-export function search(level, limit = MAX_STATES) {
+export function search(level, limit = MAX_STATES, measureInteractions = false) {
   const queue = [level.initial], depths = [0], seen = new Map([[key(level.initial), 0]]);
   const edges = [], terminal = [];
   const touched = new Set([level.initial.player]);
+  const costs = [0];
+  const parent = [], inputs = [];
+  let finish = -1, interactions = Infinity;
   let moves = null;
   for (let head = 0; head < queue.length; head++) {
     const state = queue[head], exits = [];
@@ -15,6 +18,10 @@ export function search(level, limit = MAX_STATES) {
     terminal[head] = won(level, state);
     if (terminal[head]) {
       moves ??= depths[head];
+      if (measureInteractions && moves === depths[head] && costs[head] < interactions) {
+        finish = head;
+        interactions = costs[head];
+      }
       continue;
     }
     for (const [direction, dir] of DIRECTIONS.entries()) {
@@ -41,6 +48,14 @@ export function search(level, limit = MAX_STATES) {
         queue.push(next.state);
         depths.push(depths[head] + 1);
       }
+      if (measureInteractions && depths[index] === depths[head] + 1) {
+        const cost = costs[head] + Number(next.rule >= 0);
+        if (cost < (costs[index] ?? Infinity)) {
+          costs[index] = cost;
+          parent[index] = head;
+          inputs[index] = 'URDL'[direction];
+        }
+      }
       exits.push({ to: index, rule: next.rule });
     }
   }
@@ -65,5 +80,7 @@ export function search(level, limit = MAX_STATES) {
     }
   }
   const unreached = Array.from(level.terrain).findIndex((cell, i) => cell !== '#' && !touched.has(i));
-  return { moves, states: queue.length, optional, unreached };
+  const path = [];
+  for (let i = finish; i > 0; i = parent[i]) path.push(inputs[i]);
+  return { moves, states: queue.length, optional, unreached, ...(measureInteractions ? { interactions, route:path.reverse().join('') } : {}) };
 }

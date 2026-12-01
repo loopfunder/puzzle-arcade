@@ -1,0 +1,14 @@
+{
+  "id": "j024",
+  "title": "Service Walk",
+  "instruction": "Gather all six lights. Leave yourself a short last crossing between the wings.",
+  "rows": [
+    "@........",
+    "########.",
+    "g........"
+  ],
+  "rules": [
+    "P gem -> . P"
+  ],
+  "win": "no gems left"
+}

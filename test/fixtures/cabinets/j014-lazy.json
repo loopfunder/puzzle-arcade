@@ -1,0 +1,14 @@
+{
+  "id": "j014",
+  "title": "Service Walk",
+  "instruction": "Choose a crossing between the northern lights and the long southern aisle.",
+  "rows": [
+    "@.......",
+    "#######.",
+    "g......."
+  ],
+  "rules": [
+    "P gem -> . P"
+  ],
+  "win": "no gems left"
+}

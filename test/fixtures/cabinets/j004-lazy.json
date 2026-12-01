@@ -1,0 +1,14 @@
+{
+  "id": "j004",
+  "title": "Service Walk",
+  "instruction": "Sweep the two outer aisles before collecting the spark below the hedge.",
+  "rows": [
+    "@.....",
+    "#####.",
+    "g....."
+  ],
+  "rules": [
+    "P gem -> . P"
+  ],
+  "win": "no gems left"
+}

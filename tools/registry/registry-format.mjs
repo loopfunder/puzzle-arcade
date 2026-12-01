@@ -23,7 +23,9 @@ import { loadProject } from '../desk-check/lib/common.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fingerprint, judge, loadSpec } from '../desk-check/game.mjs';
+import { fingerprint, judge, catalogSpec } from '../desk-check/game.mjs';
+
+import { catalogueItems, makeThumbs } from "../make-thumbs.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export { handleFrom, parseLog } from './history.mjs';
@@ -34,18 +36,21 @@ export function authorFrom(record) {
 // entries: [{ file: 'j001.json', text, email, name, message }] -> { index, skipped }
 export function buildGamesIndex(entries) {
   const games = [];
+  const items = catalogueItems();
   const skipped = [];
   const existing = new Map();
   for (const e of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
     const id = e.file.replace(/\.json$/, '');
     try {
-      const spec = loadSpec(join(ROOT, 'desk/items'), id);
-      const { width, height, moves, states } = judge(e.text, { expectedId: id, spec, existing });
+      const spec = catalogSpec(e.text, id, join(ROOT, 'desk/items'));
+      const { width, height, moves, states, cells, junctions, interactions, route } = judge(e.text, { expectedId: id, spec, existing });
       const game = JSON.parse(e.text);
       existing.set(fingerprint(game), e.file);
       const seed = ['j001', 'j002', 'j003'].includes(id);
       games.push({
-        ...game,
+        ...game, cells, junctions, interactions, route,
+        tier: items.find(item => item.item_id === id).detail.tier,
+        preview: 'thumbs/' + id + '.svg',
         author: authorFrom(e) ?? (seed ? 'Puzzle Arcade' : 'unknown'),
         width,
         height,
@@ -56,7 +61,7 @@ export function buildGamesIndex(entries) {
       skipped.push({ file: e.file, reason: err?.message ?? 'failed to process game' });
     }
   }
-  return { index: { version: 1, generated_by: 'tools/registry/build-games-index.mjs', games }, skipped };
+  return { index: { version: 1, generated_by: 'tools/registry/build-games-index.mjs', games, open:items.filter(i=>!games.some(g=>g.id===i.item_id)).map(({item_id,title,detail})=>({id:item_id,title,...detail})) }, skipped };
 }
 
 export function serialize(index) {
@@ -78,6 +83,7 @@ export function main() {
   const { index, skipped } = buildGamesIndex(entries);
   for (const s of skipped) console.log(`skipped ${s.file}: ${s.reason}`);
   if (skipped.length) throw new Error('Fix the listed game files before publishing the registry');
+  makeThumbs(index.games,catalogueItems(),process.argv.includes("--check"));
   const next = serialize(index);
   const target = join(dir, 'index.json');
   let prev = '';

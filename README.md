@@ -28,7 +28,9 @@ The trusted Pages workflow regenerates `games/index.json` from every merged file
 3. Run `node tools/desk-check/local.mjs games/j004.json`, substituting your slot. A passing check prints the exact shortest win and position count.
 4. Open a pull request titled with the slot ID. Include only the new game file. Use the public `lease_ref` on the Lease line. [Contribution rules](CONTRIBUTING.md)
 
-Thirty open slots span three tiers. The checker enforces the item's size and move minimum, requires every rule to matter, and compares the game against merged layouts under turns and mirrors. A game that passes is merged automatically: the program is the only gate, and nobody approves a game by hand.
+The thirty contribution slots span three tiers. The [cabinet quality guide](docs/QUALITY.md) gives the thresholds, measured examples and comparison budget. The checker enforces the item's size and move minimum, requires every rule to matter, and measures layout distance against every merged cabinet under translations, turns and mirrors. A game that passes is merged automatically: the program is the only gate, and nobody approves a game by hand.
+
+**Your name on a playable arcade cabinet.** Puzzle Arcade shows your public handle beside the accepted microgame where visitors can play it. The credit stays with that game and appears on your contributor page.
 
 ## Verification and operation
 

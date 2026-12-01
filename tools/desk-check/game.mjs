@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { closeSync, constants, fstatSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -32,6 +33,10 @@ export function loadSpec(dir, id) {
   const item = JSON.parse(readFileSync(join(dir, id + '.json'), 'utf8'));
   if (item.item_id !== id) fail('base item id mismatch');
   validSpec(item.spec);
+  for (const [field, cap] of Object.entries({ min_cells:100, min_junctions:100, min_interactions:12000, min_states:12000, min_distance:100 })) {
+    const value = item.spec[field];
+    if (!Number.isInteger(value) || value < 1 || value > cap) fail('invalid base item spec field ' + field);
+  }
   return item.spec;
 }
 
@@ -102,7 +107,7 @@ export function parseGame(text, expectedId, spec) {
 }
 
 // Crop solid margin, then transform arrow vectors along with the rectangular grid.
-export function fingerprint(game) {
+function orientations(game) {
   const points = [];
   game.rows.forEach((row, y) =>
     Array.from(row).forEach((tile, x) => {
@@ -121,11 +126,42 @@ export function fingerprint(game) {
     variants.push(rows.join('/'), rows.map((r) => Array.from(r, flip).reverse().join('')).join('/'));
     rows = Array.from(rows[0], (_, x) => rows.map((r) => turn(r[x])).reverse().join(''));
   }
+  return variants;
+}
+export function fingerprint(game) {
+  const variants = orientations(game);
   // An inventory write changes no legal input or goal when no rule reads it.
   const usesHand = game.rules.some((rule) => rule.startsWith('bare ') || rule.startsWith('held '));
   const rules = game.rules.map((rule) =>
     !usesHand && rule === 'P gem -> . held' ? 'P gem -> . P' : rule);
   return JSON.stringify([rules.sort(), variants.sort()[0]]);
+}
+// Align occupied cells of the same kind. Each matching pair votes for exactly
+// one translation, so all offsets are considered without scanning empty margins.
+function occupied(rows) {
+  return rows.flatMap((row,y) => Array.from(row, (tile,x) => ({tile,x,y})).filter(p => p.tile !== '#'));
+}
+export function layoutDistance(variants, reference) {
+  const peer = occupied(reference.split('/'));
+  let best = 0;
+  for (const view of variants) {
+    const votes = new Uint8Array(19 * 19);
+    for (const a of occupied(view.split('/'))) for (const b of peer) {
+      if (a.tile === b.tile) {
+        const offset = (a.y - b.y + 9) * 19 + a.x - b.x + 9;
+        best = Math.max(best, ++votes[offset]);
+      }
+    }
+  }
+  const total = peer.length + variants[0].replace(/[#/]/g, '').length;
+  return Math.floor(100 * (total - 2 * best) / total);
+}
+
+export function catalogSpec(text, id, specsDir) {
+  const spec = loadSpec(specsDir, id);
+  const archived = JSON.parse(readFileSync(join(specsDir,'../legacy.json'),'utf8'))[id];
+  if (archived && createHash('sha256').update(text).digest('hex') === archived.sha256) return archived.spec;
+  return spec;
 }
 export function judge(text, { expectedId, spec, existing = new Map() }) {
   validSpec(spec);
@@ -133,7 +169,7 @@ export function judge(text, { expectedId, spec, existing = new Map() }) {
   if (won(level, level.initial)) fail('already won: move the start away from the goal');
   const same = existing.get(fingerprint(game));
   if (same) fail('copy of games/' + same + ' under turns, mirrors or padding');
-  const proof = search(level);
+  const proof = search(level, undefined, true);
   if (proof.moves === null) fail('cannot win: open a route or revise the rules');
   if (proof.moves < spec.min_moves) {
     fail('shortest win is ' + proof.moves + ' moves, item needs at least ' + spec.min_moves);
@@ -151,7 +187,25 @@ export function judge(text, { expectedId, spec, existing = new Map() }) {
         ': remove it or let the player or a pushed parcel reach it',
     );
   }
+  const cells = level.terrain.replaceAll('#', '').length;
+  const junctions = level.neighbors.filter((neighbors,i) => level.terrain[i] !== '#' &&
+    neighbors.filter(n => n >= 0 && level.terrain[n] !== '#').length >= 3).length;
+  for (const [label, value, min] of [
+    ['reachable squares', cells, spec.min_cells], ['junctions', junctions, spec.min_junctions],
+    ['rule inputs on a shortest win', proof.interactions, spec.min_interactions],
+    ['reachable positions', proof.states, spec.min_states],
+  ]) {
+    if (value < min) fail(value + ' ' + label + ', this slot needs at least ' + min + ' (short by ' + (min-value) + ')');
+  }
+  if (spec.min_distance) {
+    const variants = orientations(game);
+    for (const [key, file] of existing) {
+      const distance = layoutDistance(variants, JSON.parse(key)[1]);
+      if (distance < spec.min_distance) fail('layout distance to games/' + file + ' is ' + distance + '%, this slot needs at least ' + spec.min_distance + '%');
+    }
+  }
   return {
+    cells, junctions, interactions: proof.interactions, route: proof.route,
     width: level.width,
     height: level.height,
     moves: proof.moves,
@@ -207,8 +261,8 @@ export function loadExistingKeys(dir, skipName) {
 }
 export const statsSummary = (id, s) =>
   id + ' (' + s.width + ' x ' + s.height + ', ' + s.moves + ' moves, ' + s.states + ' positions)';
-export function verdict(text, id, specsDir, existingDir, skipName) {
-  const spec = loadSpec(specsDir, id), existing = loadExistingKeys(existingDir, skipName);
+export function verdict(text, id, specsDir, existingDir, skipName, published = false) {
+  const spec = published ? catalogSpec(text,id,specsDir) : loadSpec(specsDir, id), existing = loadExistingKeys(existingDir, skipName);
   const stats = judge(text, { expectedId: id, spec, existing });
   return { stage: 'game', accepted: true, item_id: id, stats, summary: statsSummary(id, stats) };
 }

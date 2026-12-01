@@ -23,8 +23,8 @@ const project = {
 };
 
 const BASE_GAME = {id:'j001',title:'Gem path',instruction:'Collect the gem.',rows:['@..g'],rules:['P gem -> . P'],win:'no gems left'};
-const GOOD_GAME = {id:'j002',title:'East gate',instruction:'Cross the gate.',rows:['@..>o'],rules:['P arrow -> . P'],win:'player on pad'};
-const J002_ITEM = {item_id:'j002',spec:{max_width:7,max_height:7,min_moves:4}};
+const GOOD_GAME = {id:'j002',title:'East gate',instruction:'Cross the gate.',rows:['@..>o','..###'],rules:['P arrow -> . P'],win:'player on pad'};
+const J002_ITEM = {item_id:'j002',spec:{max_width:7,max_height:7,min_moves:4,min_cells:1,min_junctions:1,min_distance:1,min_interactions:1,min_states:1}};
 
 function makeRepo(prChange, proj = project) {
   const root = mkdtempSync(join(tmpdir(), 'desk-gate-'));
@@ -268,7 +268,7 @@ test('real git: an ordinary added game passes end to end (gate, game check, fina
       assert.equal(JSON.parse(readFileSync(join(ctx.scratch, 'gate.json'), 'utf8')).kind, 'add');
       const rest = runRest(ctx, r.status);
       assert.equal(rest.game.status, 0, rest.game.stdout + rest.game.stderr);
-      assert.match(rest.game.stdout, /^ACCEPTED: j002 \(5 x 1, 4 moves, 5 positions\)$/m);
+      assert.match(rest.game.stdout, /^ACCEPTED: j002 \(5 x 2, 4 moves, 7 positions\)$/m);
       assert.equal(rest.final.status, 0, rest.final.stdout + rest.final.stderr);
       assert.match(rest.final.stdout, /^ACCEPTED: j002$/m);
       // and the title rule still applies

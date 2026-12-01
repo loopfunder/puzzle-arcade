@@ -1,0 +1,18 @@
+{
+  "id": "j024",
+  "title": "Observatory Sweep",
+  "instruction": "Gather all six lights. Leave yourself a short last crossing between the wings.",
+  "rows": [
+    ".g...g.",
+    "...g#..",
+    "..#..#.",
+    "@..#..g",
+    ".g.....",
+    "#.#....",
+    "g.##..."
+  ],
+  "rules": [
+    "P gem -> . P"
+  ],
+  "win": "no gems left"
+}

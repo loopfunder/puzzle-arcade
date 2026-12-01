@@ -1,0 +1,16 @@
+{
+  "id": "j004",
+  "title": "Orchard Lights",
+  "instruction": "Sweep the two outer aisles before collecting the spark below the hedge.",
+  "rows": [
+    ".@...",
+    "g.#.g",
+    "##...",
+    "##g#.",
+    "....."
+  ],
+  "rules": [
+    "P gem -> . P"
+  ],
+  "win": "no gems left"
+}

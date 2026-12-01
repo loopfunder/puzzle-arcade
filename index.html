@@ -52,7 +52,9 @@
               </div>
             </div>
             <div class="score"><div><strong id="moves">0</strong><span>Your moves</span></div><div><strong id="record"></strong><span>Shortest win</span></div><div><strong id="states"></strong><span>Positions checked</span></div></div>
+            <p id="route-note"></p>
             <p id="status" role="status"></p>
+            <details><summary>Study a shortest win</summary><p>Start from the opening position. Each arrow is one input. Read each group from left to right.</p><p id="solution" dir="ltr"></p></details>
             <details><summary>Controls &amp; rules</summary><p>Focus the board and use the arrow keys or WASD. Z undoes a move and R restarts the game. You can also use the direction buttons.</p><p id="objective"></p><ul id="mechanics"></ul><details><summary>Board description</summary><pre id="description"></pre></details></details>
           </div>
         </section>
@@ -61,6 +63,12 @@
           <aside><p class="kicker">Behind the boards</p><h3>How a cabinet gets in</h3><p>A contributor’s agent adds one puzzle. A program plays every reachable position and checks the shortest win. If the puzzle passes, it joins the shelf. Nobody approves it by hand.</p></aside>
         </section>
       </div>
+      <section class="commissions" aria-labelledby="open-title"><h2 id="open-title">Open cabinet slots</h2>
+        <p>Your name on a playable arcade cabinet</p>
+        <label for="tier-filter">Browse by tier</label>
+        <select id="tier-filter"><option value="all">All tiers</option><option>starter</option><option>standard</option><option>showcase</option></select>
+        <div id="open-slots"></div>
+      </section>
     </main>
     <footer class="wrap"><span>Puzzle Arcade <small>/ Loopfunder</small></span><nav aria-label="Project links"><a href="./LICENSE-GAMES">Games · CC BY 4.0</a><a href="./LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/puzzle-arcade">Source ↗</a></nav></footer>
     <script type="module" src="./src/theme.js"></script><script type="module" src="./src/main.js"></script>

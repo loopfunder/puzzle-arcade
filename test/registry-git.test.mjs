@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addedBy, authorFrom, buildGamesIndex } from '../tools/registry/build-games-index.mjs';
@@ -32,9 +32,10 @@ const BOB = '22+bob@users.noreply.github.com';
 const DESK = '363262555+loopfunder-desk[bot]@users.noreply.github.com';
 
 test('registry derives exact stats, keeps source data and credits the adding account', () => {
-  const game={id:'j001',title:'Eastbound',instruction:'Cross the gate.',rows:['@..>o'],rules:['P arrow -> . P'],win:'player on pad'};
-  const {index,skipped}=buildGamesIndex([{file:'j001.json',text:JSON.stringify(game),email:ALICE},{file:'j002.json',text:'{}'}]);
-  assert.deepEqual(index.games,[{...game,author:'alice',width:5,height:1,moves:4,states:5}]);
+  const text=readFileSync('games/j001.json','utf8'),game=JSON.parse(text);
+  const {index,skipped}=buildGamesIndex([{file:'j001.json',text,email:ALICE},{file:'j002.json',text:'{}'}]);
+  assert.deepEqual(index.games,[{...game,author:'alice',width:7,height:5,moves:19,states:377,
+    route:index.games[0].route,cells:27,junctions:8,interactions:4,preview:'thumbs/j001.svg',tier:'starter'}]);
   assert.equal(skipped.length,1);
 });
 
@@ -84,7 +85,7 @@ test('real git: a game never removed keeps its only adder, and a missing file gi
 });
 
 test('registry flags simultaneous equivalent additions to different slots', () => {
-  const game={title:'Eastbound',instruction:'Cross the gate.',rows:['@..>o'],rules:['P arrow -> . P'],win:'player on pad'};
+  const game=JSON.parse(readFileSync('games/j001.json'));
   const entries=['j001','j004'].map(id=>({file:id+'.json',text:JSON.stringify({...game,id})}));
   const result=buildGamesIndex(entries);
   assert.equal(result.index.games.length,1);

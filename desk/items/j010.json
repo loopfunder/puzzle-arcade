@@ -1,15 +1,36 @@
 {
   "item_id": "j010",
-  "title": "A warm-up",
-  "brief": "Build a one-screen game in games/j010.json. Fit within 7 by 7 cells. The shortest win must take at least 4 inputs. Try a key on a side path or two gems in separate rooms. Read docs/FORMAT.md and run node tools/desk-check/local.mjs games/j010.json.",
-  "acceptance": "One original game matching docs/FORMAT.md. Every listed rewrite is necessary for a win. The checker must print ACCEPTED. A game that passes is merged automatically; nobody reviews it by hand.",
-  "points": 10,
+  "title": "Parcel pocket",
+  "brief": "Nest a delivery pad inside a pocket with a narrow mouth. Teach the player to approach a parcel from the open side. Fit 7 by 7 and reach at least 16 squares, including 5 three-way or four-way junctions. Require at least 10 moves to win, with 2 tile-rule inputs on every shortest win. See docs/FORMAT.md and run node tools/desk-check/local.mjs games/j010.json.",
+  "acceptance": "starter cabinet. Fit 7 by 7 and reach at least 16 squares, including 5 three-way or four-way junctions. Require at least 10 moves to win, with 2 tile-rule inputs on every shortest win. Reach 35 or more positions, within the 12,000-position search limit. Make every rule essential and keep at least 12% layout distance from each accepted cabinet. The checker must print ACCEPTED.",
+  "points": 1,
   "slot_path": "games/j010.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
     "max_width": 7,
     "max_height": 7,
-    "min_moves": 4
+    "min_moves": 10,
+    "min_cells": 16,
+    "min_junctions": 5,
+    "min_interactions": 2,
+    "min_states": 35,
+    "min_distance": 12
+  },
+  "detail": {
+    "summary": "Nest a delivery pad inside a pocket with a narrow mouth. Teach the player to approach a parcel from the open side.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Sketch a small room and check the shortest route for a shortcut."
+    },
+    "preview": "thumbs/slot-j010.svg",
+    "needs": [
+      "Fit 7 by 7 and reach at least 16 squares, including 5 three-way or four-way junctions.",
+      "Require at least 10 moves to win, with 2 tile-rule inputs on every shortest win.",
+      "Reach 35 or more positions, within the 12,000-position search limit.",
+      "Make every rule essential and keep at least 12% layout distance from each accepted cabinet."
+    ]
   }
 }

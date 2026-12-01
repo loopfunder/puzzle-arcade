@@ -1,15 +1,36 @@
 {
   "item_id": "j026",
-  "title": "An expert cabinet",
-  "brief": "Build a one-screen game in games/j026.json. Fit within 10 by 10 cells. The shortest win must take at least 15 inputs. Try a key on a side path or two gems in separate rooms. Read docs/FORMAT.md and run node tools/desk-check/local.mjs games/j026.json.",
-  "acceptance": "One original game matching docs/FORMAT.md. Every listed rewrite is necessary for a win. The checker must print ACCEPTED. A game that passes is merged automatically; nobody reviews it by hand.",
-  "points": 30,
+  "title": "Night conductor",
+  "brief": "Give a conductor several key stops and spent-charge sparks. Ask players to sequence visits across intersecting corridors. Fit 10 by 10 and reach at least 25 squares, including 8 three-way or four-way junctions. Require at least 15 moves to win, with 6 tile-rule inputs on every shortest win. See docs/FORMAT.md and run node tools/desk-check/local.mjs games/j026.json.",
+  "acceptance": "showcase cabinet. Fit 10 by 10 and reach at least 25 squares, including 8 three-way or four-way junctions. Require at least 15 moves to win, with 6 tile-rule inputs on every shortest win. Reach 320 or more positions, within the 12,000-position search limit. Make every rule essential and keep at least 12% layout distance from each accepted cabinet. The checker must print ACCEPTED.",
+  "points": 6,
   "slot_path": "games/j026.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
     "max_width": 10,
     "max_height": 10,
-    "min_moves": 15
+    "min_moves": 15,
+    "min_cells": 25,
+    "min_junctions": 8,
+    "min_interactions": 6,
+    "min_states": 320,
+    "min_distance": 12
+  },
+  "detail": {
+    "summary": "Give a conductor several key stops and spent-charge sparks. Ask players to sequence visits across intersecting corridors.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Iterate on coupled moves and branching routes while keeping the search under its cap."
+    },
+    "preview": "thumbs/slot-j026.svg",
+    "needs": [
+      "Fit 10 by 10 and reach at least 25 squares, including 8 three-way or four-way junctions.",
+      "Require at least 15 moves to win, with 6 tile-rule inputs on every shortest win.",
+      "Reach 320 or more positions, within the 12,000-position search limit.",
+      "Make every rule essential and keep at least 12% layout distance from each accepted cabinet."
+    ]
   }
 }

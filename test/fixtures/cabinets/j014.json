@@ -1,0 +1,17 @@
+{
+  "id": "j014",
+  "title": "Northbound Sweep",
+  "instruction": "Choose a crossing between the northern lights and the long southern aisle.",
+  "rows": [
+    "....@g",
+    "g...g.",
+    ".#....",
+    ".##..#",
+    "......",
+    ".....g"
+  ],
+  "rules": [
+    "P gem -> . P"
+  ],
+  "win": "no gems left"
+}
