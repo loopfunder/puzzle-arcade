@@ -1,0 +1,21 @@
+{
+  "id": "j031",
+  "title": "Meter District Rounds",
+  "instruction": "Carry one key at a time and spend it at a spark meter. Cross between rooms to clear all four meters.",
+  "rows": [
+    "#...###...",
+    "..k..#...g",
+    "..#k.g.#..",
+    "#....##..#",
+    "##.#####.#",
+    "#g..###.k.",
+    "..@..#...#",
+    ".#.g..k..#",
+    "#...####.#"
+  ],
+  "rules": [
+    "bare key -> . held",
+    "held gem -> . bare"
+  ],
+  "win": "no gems left"
+}
