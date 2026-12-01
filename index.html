@@ -35,7 +35,25 @@
         </div>
         <figure><img src="./src/art/cabinet-wall.jpg" width="900" height="600" alt=""><figcaption>Fig. 01 <span>The cabinet wall</span></figcaption></figure>
       </section>
-      <div class="floor">
+      <section id="world" aria-labelledby="wall-title" hidden>
+        <header class="wall-head"><div><p class="kicker">Arcade floor</p><h2 id="wall-title">Cabinet wall</h2></div>
+          <div class="wall-actions"><span id="people-count"></span><button id="visitors" type="button" aria-pressed="false">Show visitors</button>
+            <a id="replay" href="?replay=1">Replay</a><button id="back-live" type="button" hidden>Return to live</button></div>
+        </header>
+        <div id="wall" role="group" aria-label="Cabinet spots"></div>
+        <p id="bay-label" aria-hidden="true" hidden></p>
+        <div id="happening"><h3>Happening now</h3><ul id="activity-list"></ul>
+          <p class="sr-only" id="changes" aria-live="polite" aria-atomic="true"></p></div>
+        <section id="playback" aria-label="Cabinet wall replay" hidden>
+          <p><strong id="replay-count"></strong> <span id="replay-date"></span></p>
+          <p id="replay-caption"></p>
+          <label for="scrub">Replay position</label><input id="scrub" type="range" min="0" max="0" value="0" step="1">
+          <div><button id="play" type="button">Play</button> <label for="speed">Speed</label>
+            <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></div>
+        </section>
+        <dialog id="spot" aria-labelledby="spot-title"><button type="button" id="close-spot" autofocus>Close</button><div id="spot-body"></div></dialog>
+      </section>
+      <div class="floor" id="floor">
         <section class="station" aria-labelledby="station-title">
           <div class="sectionhead"><h2 id="station-title">Play station</h2><button class="tag" id="browse" hidden>Browse shelf ↓</button></div>
           <p id="load" class="notice" role="status">Opening the cabinet collection…</p>
@@ -63,7 +81,7 @@
           <aside><p class="kicker">Behind the boards</p><h3>How a cabinet gets in</h3><p>A contributor’s agent adds one puzzle. A program plays every reachable position and checks the shortest win. If the puzzle passes, it joins the shelf. Nobody approves it by hand.</p></aside>
         </section>
       </div>
-      <section class="commissions" aria-labelledby="open-title"><h2 id="open-title">Open cabinet slots</h2>
+      <section id="commissions" class="commissions" aria-labelledby="open-title"><h2 id="open-title">Open cabinet slots</h2>
         <p>Your name on a playable arcade cabinet</p>
         <label for="tier-filter">Browse by tier</label>
         <select id="tier-filter"><option value="all">All tiers</option><option>starter</option><option>standard</option><option>showcase</option></select>
@@ -71,6 +89,6 @@
       </section>
     </main>
     <footer class="wrap"><span>Puzzle Arcade <small>/ Loopfunder</small></span><nav aria-label="Project links"><a href="./LICENSE-GAMES">Games · CC BY 4.0</a><a href="./LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/puzzle-arcade">Source ↗</a></nav></footer>
-    <script type="module" src="./src/theme.js"></script><script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/theme.js"></script><script type="module" src="./src/watch.js"></script>
   </body>
 </html>

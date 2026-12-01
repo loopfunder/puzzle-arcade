@@ -14,7 +14,7 @@ button,input { font:inherit }
 button { border:1px solid var(--line); border-radius:4px; background:var(--panel); min-height:40px; padding:5px 12px }
 button:hover:not(:disabled), summary:hover { color:var(--accent) }
 :focus-visible { outline:3px solid var(--focus); outline-offset:3px }
-[hidden] { display:none }
+[hidden] { display:none !important }
 .skip { position:absolute; z-index:3; top:0; left:1rem; transform:translateY(-120%); background:var(--panel); padding:12px }
 .skip:focus { transform:none }
 .mast { border-bottom:1px solid var(--line) }
@@ -113,3 +113,52 @@ footer nav { flex-wrap:wrap; font:450 .8rem system-ui,sans-serif }
 #route-note { color:var(--soft); font-size:.9rem }
 .art { object-fit:contain }
 #solution { font:1.15rem/1.8 var(--mono); word-spacing:.4rem; color:var(--accent) }
+
+#world { border:1px solid var(--line); border-radius:8px; background:var(--panel); margin:0 0 2rem; overflow:hidden }
+.wall-head,.wall-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem }
+.wall-head { padding:1rem 1.2rem }
+.wall-head h2 { font:500 clamp(1.7rem,3vw,2.4rem)/1.15 var(--serif); letter-spacing:-.04em }
+.wall-actions { font:.8rem var(--mono) }
+.wall-actions a { border:1px solid var(--line); border-radius:4px; padding:.6rem 1rem }
+#wall { display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:6px; padding:14px; background:#192b27 }
+.bay { position:relative; display:grid; place-items:center; align-content:center; gap:3px; min-width:0; padding:5px 2px; height:74px; color:#c6d5c8; background:#243832; border:1px dashed #70827a; font:600 .65rem var(--mono) }
+.bay:hover:not(:disabled),.bay:focus-visible { color:white; border-color:#ffce70 }
+.bay .screen { width:100%; height:42px; object-fit:contain; opacity:.65 }
+.bay[data-state=built] { background:#394b3a; border:2px solid #e6ba6f;color:#ffdda2 }
+.bay[data-state=built] .screen { opacity:1 }
+.bay[data-state=claimed] { border:2px dashed #ebbc72; background:repeating-linear-gradient(115deg,#28372e 0 8px,#444934 9px 11px) }
+.bay[data-state=checking] { border:2px solid #9adccd; animation:checking 1.6s ease-in-out infinite alternate }
+.bay[data-state=pending],.bay[data-state=historical] { border:2px dotted #efcc9a }
+.bay[data-state=empty] .screen,.bay[data-state=historical] .screen { visibility:hidden }
+.bay .mark { position:absolute; top:1px; right:3px; color:#ffdf95; font:bold .86rem var(--mono) }
+.bay .peers { display:flex; gap:2px; flex-wrap:wrap; position:absolute; left:4px; top:4px; pointer-events:none }
+.peer { width:7px;height:7px;border-radius:50%;background:#bbf8ff;box-shadow:0 0 0 1px #24434a }
+.bay.arrival { animation:arrival .8s ease-out both }
+@keyframes checking { to {box-shadow:inset 0 0 0 3px #66998c} }
+@keyframes arrival { from {transform:translateY(-5px); box-shadow:0 0 12px 4px #ffe39d} to {transform:none} }
+#happening,#playback { padding:.85rem 1.2rem }
+#happening h3 { font:600 1.15rem var(--serif) }
+#activity-list { display:flex; flex-wrap:wrap; gap:.3rem 1.2rem; margin:.4rem 0 0; padding:0; list-style:none; font-size:.85rem; color:var(--soft) }
+#playback { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.4rem .8rem }
+#playback p { grid-column:1/-1 }
+#playback input { min-width:0;width:100%; accent-color:var(--accent) }
+#playback select { font:inherit;color:inherit;background:var(--panel) }
+#spot { width:min(28rem,calc(100% - 2rem)); max-height:85dvh; overflow:auto; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:1.25rem }
+#spot::backdrop { background:#15261fc9 }
+#spot img { width:100%; height:105px; object-fit:contain; background:#192b27; margin:.6rem 0 }
+#spot h3 { font:600 1.7rem var(--serif);margin:.35rem 0 }
+#spot a { display:inline-block;color:var(--accent);margin:.75rem 0 }
+#spot p,#spot details { font-size:.92rem }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+#floor[hidden],#playback[hidden],#visitors[hidden] { display:none }
+@media(max-width:680px) {
+  #wall { grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px;padding:8px }
+  .bay { height:58px }.bay .screen {height:26px}
+  .wall-head {align-items:start}.wall-actions {gap:.4rem}
+  #playback {grid-template-columns:auto 1fr} #playback div {grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce) {
+  .bay[data-state],.bay.arrival { animation:none; transition:none }
+}
+
+#bay-label { padding:.4rem 1.2rem; background:var(--wash); font:.8rem/1.5 var(--mono) }

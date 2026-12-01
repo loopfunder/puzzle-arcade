@@ -19,6 +19,14 @@ class Element {
   append(...xs) {
     this.children.push(...xs);
   }
+  remove() {
+    if (this.parent) this.parent.children = this.parent.children.filter(c => c !== this);
+  }
+  insertBefore(node, before) {
+    node.remove();
+    this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, node);
+    node.parent = this;
+  }
   replaceChildren(...xs) {
     this.children = xs;
   }
@@ -98,7 +106,8 @@ test('all seed wins through keyboard and direction buttons, deep links, blocked 
       assert.equal(title.textContent,slot.title);
       assert.equal(summary.textContent,slot.summary);
       assert.equal(details.children[1].children.length,slot.needs.length+1);
-      assert.equal(link.href,'https://loopfunder.com/help-build/puzzle-arcade');
+      assert.equal(link.href,'https://loopfunder.com/help-build/puzzle-arcade?claim='+slot.id);
+      assert.equal(link.textContent,'Claim this spot');
     }
   }
   const key = (key) => el('board').listeners.keydown({ key, preventDefault() {} });

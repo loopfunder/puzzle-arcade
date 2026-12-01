@@ -1,5 +1,8 @@
 import { start, step, won } from './engine.js';
 import { describe, draw } from './board.js';
+import { ArcadeWorld, statusText } from './world.js';
+
+export const world = new ArcadeWorld();
 
 const el = (id) => document.getElementById(id);
 const labels = {
@@ -55,7 +58,8 @@ function render(message = '') {
 }
 function select(id) {
   const chosen = games.find((g) => g.id === id) ?? games[0];
-  if (!chosen || chosen === game) return;
+  if (!chosen) return;
+  if (chosen.id === game?.id && JSON.stringify(chosen) === JSON.stringify(game)) return;
   game = chosen;
   level = start(game);
   state = level.initial;
@@ -194,7 +198,7 @@ function card(g) {
   a.append(cover, copy);
   return a;
 }
-function slotCard(slot) {
+export function slotCard(slot, place = world.slot(slot.id)) {
   const card = document.createElement('article');
   const image = document.createElement('img');
   image.src = './' + slot.preview;
@@ -204,7 +208,8 @@ function slotCard(slot) {
   heading.textContent = slot.title;
   const meta = document.createElement('p');
   meta.className = 'proof';
-  meta.textContent = slot.id.toUpperCase() + ' · ' + slot.tier + ' · ' + slot.effort.minutes + ' min · ' + slot.effort.model + ' model';
+  meta.textContent = slot.id.toUpperCase() + ' · ' + slot.tier + ' · ' + slot.effort.minutes + ' min';
+  if (['light','standard','heavy'].includes(slot.effort.model)) meta.textContent += ' · '+slot.effort.model+' compute';
   const description = document.createElement('p');
   description.textContent = slot.summary;
   const details = document.createElement('details');
@@ -218,36 +223,78 @@ function slotCard(slot) {
   }
   details.append(summary,needs);
   const link = document.createElement('a');
-  link.href = 'https://loopfunder.com/help-build/puzzle-arcade';
-  link.textContent = 'Add this piece with your own agent';
-  card.append(image,meta,heading,description,details,link);
+  link.href = 'https://loopfunder.com/help-build/puzzle-arcade?claim='+encodeURIComponent(slot.id);
+  link.textContent = 'Claim this spot';
+  const how = document.createElement('p');
+  how.textContent = 'How it works · Reserve this slot on the board and give its instructions to your agent.';
+  const open = place.state === 'open';
+  link.hidden = how.hidden = !open;
+  if (!open) meta.textContent += ' · '+statusText(place);
+  card.append(image,meta,heading,description,details,link,how);
   return card;
 }
 window.addEventListener('hashchange', () => {
   if (location.hash === '#board') return;
   if (games.length) select(location.hash.slice(1));
 });
-try {
-  const response = await fetch('./games/index.json');
-  if (!response.ok) throw new Error('index');
-  const index = await response.json();
+// Keep unaffected cards, keyboard focus and expanded requirements across polls.
+function listRenderer(container) {
+  const cache = new Map();
+  return (rows, make, signature) => {
+    const nodes = rows.map(row => {
+      const key = signature(row), prev = cache.get(row.id);
+      if (prev?.key === key) return prev.node;
+      const node = make(row);
+      node.dataset.slot = row.id;
+      cache.set(row.id, {key,node});
+      return node;
+    });
+    const wanted = new Set(nodes);
+    for (const child of [...container.children]) if (!wanted.has(child)) child.remove();
+    nodes.forEach((node,i) => {
+      if (container.children[i] !== node) container.insertBefore(node,container.children[i] || null);
+    });
+  };
+}
+const shelf = listRenderer(el('cabinets')), slots = listRenderer(el('open-slots'));
+const filter = el('tier-filter');
+function showSlots() {
+  slots(world.slots().filter(s => !s.game && s.card && (!filter.value || filter.value === 'all' || filter.value === s.card.tier)),
+    s => slotCard(s.card, s), s => JSON.stringify([s.card,s.state,s.handle]));
+}
+filter.onchange = showSlots;
+export function renderShelf() {
   const rank = {showcase:0,standard:1,starter:2};
-  games = [...index.games].sort((a,b) => rank[a.tier] - rank[b.tier] || a.id.localeCompare(b.id));
-  const filter = el('tier-filter');
-  const showSlots = () => el('open-slots').replaceChildren(...index.open.filter(slot =>
-    !filter.value || filter.value === 'all' || filter.value === slot.tier).map(slotCard));
-  filter.onchange = showSlots;
+  games = world.slots().filter(s => s.game).map(s => s.game)
+    .sort((a,b) => rank[a.tier] - rank[b.tier] || a.id.localeCompare(b.id));
+  shelf(games,card,g => JSON.stringify(g));
   showSlots();
   el('count').textContent = games.length + (games.length === 1 ? ' cabinet' : ' cabinets');
-  el('cabinets').replaceChildren(...games.map(card));
-  if (games.length) {
-    el('browse').onclick = () => el('library-title').focus();
-    el('browse').hidden = false;
-    select(location.hash.slice(1));
-    el('load').hidden = true;
-  } else {
-    el('load').textContent = 'The first cabinet is still to come. Once a puzzle passes the check, you can play it here.';
+  el('browse').hidden = !games.length;
+  el('browse').onclick = () => el('library-title').focus();
+  el('load').hidden = !!games.length;
+  if (games.length) select(game?.id || location.hash.slice(1));
+  else {
+    game = null;
+    el('player').hidden = true;
+    el('load').textContent = 'The first cabinet is still to come.';
   }
+}
+export function playCabinet(id) {
+  if (location.hash !== '#'+id) window.history.pushState(null,'','#'+id);
+  select(id);
+  el('board').focus();
+}
+export async function readIndex(signal) {
+  const response = await fetch('./games/index.json', {cache:'no-cache',signal});
+  if (!response.ok) throw Error('Shelf unavailable');
+  const index = await response.json();
+  if (signal?.aborted) return;
+  world.publish(index);
+}
+try {
+  await readIndex(AbortSignal.timeout(8000));
+  renderShelf();
 } catch {
   el('load').textContent = 'The cabinet shelf could not open. ';
   const retry = document.createElement('button');

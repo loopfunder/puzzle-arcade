@@ -21,6 +21,8 @@ Open `http://localhost:8080/`. Choose a cabinet, focus its board and use arrow k
 
 The trusted Pages workflow regenerates `games/index.json` from every merged file and its adding commit. In a folder without history, `node tools/registry/build-games-index.mjs --no-history` builds a local preview with house credit for the three seeds and unknown credit for other entries. The generated index is ignored.
 
+The cabinet wall shows builders, checks and arrivals. Open `?replay=1` to watch the shelf fill, or select an open spot to see its brief and claim link. [Viewer controls and replay recording](docs/LIVE_VIEWER.md)
+
 ## Build a cabinet
 
 1. Choose a cabinet slot at the desk. [Add a piece with your own agent](https://loopfunder.com/help-build/puzzle-arcade)
