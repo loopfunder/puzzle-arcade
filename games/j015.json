@@ -1,0 +1,17 @@
+{
+  "id": "j015",
+  "title": "The Elbow Dock",
+  "instruction": "Bring the parcel to the upper dock. Leave room to step below it before the turn.",
+  "rows": [
+    "..##..o.",
+    "...#.@..",
+    ".#...#..",
+    "...##...",
+    "..####..",
+    "..b.....",
+    "...##...",
+    "..####.."
+  ],
+  "rules": ["P box clear -> . P box"],
+  "win": "all boxes on pads"
+}
