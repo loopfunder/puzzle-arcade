@@ -3,68 +3,66 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f2e9">
-    <title>Puzzle Arcade</title>
+    <meta name="color-scheme" content="light dark">
+    <title>Puzzle Arcade · Loopfunder Help build</title>
+    <meta name="description" content="Play a growing collection of one-screen puzzles. Each cabinet is a contribution, with a shortest win proved by a program.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Loopfunder Help build">
+    <meta property="og:title" content="Puzzle Arcade · The cabinet collection">
+    <meta property="og:description" content="One-screen puzzles, built one cabinet at a time. Pick a board and try its proven shortest route.">
+    <meta property="og:image" content="./src/art/cabinet-wall.jpg">
+    <meta property="og:image:width" content="900">
+    <meta property="og:image:height" content="600">
+    <meta property="og:image:alt" content="An illustrated wall of tiny puzzle boards, with one cabinet glowing amber.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="./src/art/cabinet-wall.jpg">
     <link rel="icon" href="./src/art/cabinet.png">
     <link rel="stylesheet" href="./src/desk-kit.css">
     <link rel="stylesheet" href="./src/style.css">
   </head>
   <body>
     <a class="skip" href="#board">Skip to game</a>
-    <header>
-      <div
-        class="wrap nav"><a class="brand" href="./"><span class="brandmark" aria-hidden="true">✣</span> Puzzle Arcade</a><a class="join" href="https://loopfunder.com/help-build/puzzle-arcade">Add a piece with your own agent <span aria-hidden="true">↗</span></a></div>
-    </header>
+    <header class="mast"><div class="wrap nav">
+      <a class="brand" href="./"><img src="./src/art/cabinet.png" width="28" height="28" alt="">Loopfunder <span>/ Help build</span></a>
+      <button id="theme" type="button" hidden>Switch theme</button>
+    </div></header>
     <main class="wrap">
-      <section aria-labelledby="library-title" class="library">
-        <div class="sectionhead">
-          <h1 id="library-title">Cabinet select<span>.</span></h1>
-          <p id="count"></p>
+      <section class="intro" aria-labelledby="arcade-title">
+        <div class="intro-copy"><p class="kicker"><i></i> The cabinet collection</p>
+          <h1 id="arcade-title">Puzzle <em>Arcade</em></h1>
+          <p class="lede">One-screen puzzles built by people and their agents. Pick a cabinet and play.</p>
+          <a class="join" href="https://loopfunder.com/help-build/puzzle-arcade">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
         </div>
-        <div id="cabinets" aria-label="Game cabinets"></div>
+        <figure><img src="./src/art/cabinet-wall.jpg" width="900" height="600" alt=""><figcaption>Fig. 01 <span>The cabinet wall</span></figcaption></figure>
       </section>
-      <section id="player" aria-labelledby="title" hidden>
-        <div class="machine">
-          <div
-            class="screenbar"><span><i></i> <b id="screen-label">Game screen</b></span><span id="dims"></span></div>
-          <div class="surface">
-            <canvas width="400" height="280" id="board" tabindex="0" role="application"
-              aria-label="Puzzle game board. Use arrow keys or W A S D to move."
-              aria-describedby="description"></canvas>
+      <div class="floor">
+        <section class="station" aria-labelledby="station-title">
+          <div class="sectionhead"><h2 id="station-title">Play station</h2><button class="tag" id="browse" hidden>Browse shelf ↓</button></div>
+          <p id="load" class="notice" role="status">Opening the cabinet collection…</p>
+          <noscript><style>#load { display:none }</style>Turn on JavaScript to play the cabinets.</noscript>
+          <div id="player" hidden>
+            <div class="labelstrip"><p class="kicker" id="slot"></p><button type="button" id="copy-link">Copy link</button></div>
+            <p id="share-status" class="share-status" role="status"></p><input id="manual-link" aria-label="Cabinet link to copy" readonly hidden>
+            <h3 id="title"></h3><p class="by" id="credit"></p><p id="instruction"></p>
+            <div class="machine">
+              <div class="screenbar"><span><i></i> <b id="screen-label">Game screen</b></span><span id="dims"></span></div>
+              <div class="surface"><canvas width="112" height="80" id="board" tabindex="0" role="application" aria-label="Puzzle board. Use arrow keys or WASD to move, Z to undo and R to restart." aria-describedby="description"></canvas></div>
+              <div class="hardware"><div class="commands"><button id="undo" type="button">↶ Undo</button><button id="restart" type="button">↺ Restart</button></div>
+                <div class="pad" role="group" aria-label="Move"><button data-dir="left" aria-label="Move left">←</button><button data-dir="up" aria-label="Move up">↑</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button></div>
+              </div>
+            </div>
+            <div class="score"><div><strong id="moves">0</strong><span>Your moves</span></div><div><strong id="record"></strong><span>Shortest win</span></div><div><strong id="states"></strong><span>Positions checked</span></div></div>
+            <p id="status" role="status"></p>
+            <details><summary>Controls &amp; rules</summary><p>Focus the board and use the arrow keys or WASD. Z undoes a move and R restarts the game. You can also use the direction buttons.</p><p id="objective"></p><ul id="mechanics"></ul><details><summary>Board description</summary><pre id="description"></pre></details></details>
           </div>
-          <div class="hardware">
-            <div
-              class="commands"><button id="undo" type="button">↶ Undo</button><button id="restart" type="button">↺ Restart</button></div>
-            <div class="pad"
-              aria-label="Direction buttons"><button data-dir="left" aria-label="Move left">←</button><button data-dir="up" aria-label="Move up">↑</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button></div>
-          </div>
-        </div>
-        <div class="notes">
-          <p class="eyebrow" id="slot"></p>
-          <h2 id="title"></h2>
-          <p class="by" id="credit"></p>
-          <p id="instruction"></p>
-          <div class="score">
-            <div><span>Your moves</span><strong id="moves">0</strong></div>
-            <div><span>Shortest win</span><strong id="record"></strong></div>
-          </div>
-          <p id="status" role="status" aria-live="polite"></p>
-          <details>
-            <summary>How to play</summary>
-            <p>Focus the board and use the arrow keys or WASD. Press Z to undo and R to restart. The direction buttons work by touch.</p>
-            <p id="objective"></p>
-            <ul id="mechanics"></ul>
-            <details>
-              <summary>Board description</summary>
-              <pre id="description"></pre>
-            </details>
-          </details>
-        </div>
-      </section>
-      <p id="load" role="status">Loading cabinets…</p>
+        </section>
+        <section class="library" aria-labelledby="library-title"><div class="sectionhead"><h2 id="library-title" tabindex="-1">Cabinet shelf</h2><span id="count" class="tag"></span></div>
+          <div id="cabinets" aria-label="Game cabinets"></div>
+          <aside><p class="kicker">Behind the boards</p><h3>How a cabinet gets in</h3><p>A contributor’s agent adds one puzzle. A program plays every reachable position and checks the shortest win. If the puzzle passes, it joins the shelf. Nobody approves it by hand.</p></aside>
+        </section>
+      </div>
     </main>
-    <footer
-      class="wrap"><span>Puzzle Arcade</span><a href="./LICENSE-GAMES">Games · CC BY 4.0</a></footer>
-    <script type="module" src="./src/main.js"></script>
+    <footer class="wrap"><span>Puzzle Arcade <small>/ Loopfunder</small></span><nav aria-label="Project links"><a href="./LICENSE-GAMES">Games · CC BY 4.0</a><a href="./LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/puzzle-arcade">Source ↗</a></nav></footer>
+    <script type="module" src="./src/theme.js"></script><script type="module" src="./src/main.js"></script>
   </body>
 </html>

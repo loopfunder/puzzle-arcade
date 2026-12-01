@@ -49,7 +49,7 @@ function render(message = '') {
     ? (state.held ? 'Carrying a key.' : 'Hands empty.')
     : '';
   el('status').textContent = won(level, state)
-    ? 'Cleared in ' + history.length + ' moves!' +
+    ? 'Cleared in ' + history.length + ' moves.' +
       (history.length === game.moves ? ' Shortest win matched.' : '')
     : [message, progress, hand, location].filter(Boolean).join(' ');
 }
@@ -67,6 +67,9 @@ function select(id) {
   el('title').textContent = game.title;
   el('credit').textContent = 'By ' + game.author;
   el('record').textContent = game.moves;
+  el('states').textContent = game.states.toLocaleString('en-US');
+  el('share-status').textContent = '';
+  el('manual-link').hidden = true;
   el('instruction').textContent = game.instruction;
   el('objective').textContent = goals[game.win];
   el('dims').textContent = game.width + ' × ' + game.height;
@@ -104,6 +107,22 @@ function restart() {
 }
 el('undo').onclick = undo;
 el('restart').onclick = restart;
+el('copy-link').onclick = async () => {
+  const selected = game;
+  const url = new URL('#' + selected.id, location.href).href;
+  try {
+    await navigator.clipboard.writeText(url);
+    if (game === selected) el('share-status').textContent = 'Cabinet link copied.';
+  } catch {
+    if (game !== selected) return;
+    const field = el('manual-link');
+    field.value = url;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    el('share-status').textContent = 'Copy the selected cabinet link.';
+  }
+};
 for (const button of document.querySelectorAll('[data-dir]')) {
   button.onclick = () => move(button.dataset.dir);
 }
@@ -164,15 +183,17 @@ function card(g) {
   copy.className = 'card-copy';
   const meta = document.createElement('span');
   meta.className = 'card-meta';
-  meta.textContent = g.id.toUpperCase() + ' / ' + g.moves + ' moves';
+  meta.textContent = g.id.toUpperCase();
   const title = document.createElement('span');
   title.className = 'card-title';
   title.textContent = g.title;
-  const icon = document.createElement('span');
-  icon.className = 'selecticon';
-  icon.textContent = '▶';
-  icon.setAttribute('aria-hidden', 'true');
-  copy.append(meta, title, icon);
+  const byline = document.createElement('span');
+  byline.className = 'by';
+  byline.textContent = 'By ' + g.author;
+  const proof = document.createElement('span');
+  proof.className = 'proof';
+  proof.textContent = `${g.moves} moves · ${g.states.toLocaleString('en-US')} positions`;
+  copy.append(meta, title, byline, proof);
   a.append(cover, copy);
   return a;
 }
@@ -187,10 +208,18 @@ try {
   el('count').textContent = games.length + (games.length === 1 ? ' cabinet' : ' cabinets');
   el('cabinets').replaceChildren(...games.map(card));
   if (games.length) {
+    el('browse').onclick = () => el('library-title').focus();
+    el('browse').hidden = false;
     select(location.hash.slice(1));
     el('load').hidden = true;
-  } else el('load').textContent = 'The arcade is waiting for its first game.';
+  } else {
+    el('load').textContent = 'The first cabinet is still to come. Once a puzzle passes the check, you can play it here.';
+  }
 } catch {
-  el('load').textContent =
-    'The cabinet index could not load. For a local preview, run npm run registry and serve this folder over HTTP.';
+  el('load').textContent = 'The cabinet shelf could not open. ';
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.onclick = () => location.reload();
+  retry.textContent = 'Try again';
+  el('load').append(retry);
 }
