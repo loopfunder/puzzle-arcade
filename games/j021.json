@@ -1,0 +1,20 @@
+{
+  "id": "j021",
+  "title": "Turnstile Market",
+  "instruction": "Carry one key at a time. Gates let you keep it, and each spark counter takes it. Collect all three sparks.",
+  "rows": [
+    "g...#..g",
+    "..#..D..",
+    ".....#..",
+    "k##D####",
+    "..#..k##",
+    ".@k.####",
+    "##.g.###"
+  ],
+  "rules": [
+    "bare key -> . held",
+    "held door -> . held",
+    "held gem -> . bare"
+  ],
+  "win": "no gems left"
+}
