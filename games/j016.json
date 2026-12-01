@@ -1,0 +1,16 @@
+{
+  "id": "j016",
+  "title": "Twin Spillway Meters",
+  "instruction": "Spend one key at each spark. The west stair lets you leave the bridge key for the return.",
+  "rows": [
+    "g..##..g",
+    "#...#...",
+    "#...#..#",
+    "##k##.##",
+    "##.k..##",
+    "##.@#.##",
+    "###...##"
+  ],
+  "rules": ["bare key -> . held", "held gem -> . bare"],
+  "win": "no gems left"
+}
