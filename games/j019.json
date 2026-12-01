@@ -1,0 +1,19 @@
+{
+  "id": "j019",
+  "title": "Clover Cut",
+  "instruction": "Gather all five sparks. The gap through the middle can save you a trip around the hedges.",
+  "rows": [
+    "##...###",
+    "#.g#..##",
+    "#.@.#..g",
+    "g.#...#.",
+    "..#.#...",
+    "#...##.#",
+    "##g#...#",
+    "####..g#"
+  ],
+  "rules": [
+    "P gem -> . P"
+  ],
+  "win": "no gems left"
+}
