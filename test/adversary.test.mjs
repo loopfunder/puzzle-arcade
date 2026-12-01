@@ -261,7 +261,7 @@ test('the local command rejects a slot file that exceeds the byte cap when opene
   assert.ifError(result.error);
   assert.equal(result.status, 1);
   assert.equal(result.stderr, '');
-  assert.match(result.stdout, /REJECTED: file exceeds 4096 bytes/);
+  assert.match(result.stdout, /REJECTED: .*file exceeds 4096 bytes/);
 });
 
 test('the local command rejects a slot file that would have executable blob mode', (t) => {

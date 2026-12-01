@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "games",
+  "index": "games/index.json",
+  "checker": "game.mjs",
+  "stage": "game",
+  "registry": "build-games-index.mjs",
+  "seedIds": [
+    "j001",
+    "j002",
+    "j003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "games",
+    "LICENSE",
+    "LICENSE-GAMES",
+    "NOTICE"
+  ]
+}
