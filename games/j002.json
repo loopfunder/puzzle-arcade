@@ -1,0 +1,17 @@
+{
+  "id": "j002",
+  "title": "Midnight Locksmith",
+  "instruction": "Carry one key at a time. Open both locks to reach the signal pad.",
+  "rows": [
+    "@..#..k",
+    ".#.D.##",
+    "k..#...",
+    "####.#.",
+    "oD....."
+  ],
+  "rules": [
+    "bare key -> . held",
+    "held door -> . bare"
+  ],
+  "win": "player on pad"
+}

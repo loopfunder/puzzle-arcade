@@ -1,0 +1,15 @@
+{
+  "item_id": "j007",
+  "title": "A warm-up",
+  "brief": "Build a one-screen game in games/j007.json. Fit within 7 by 7 cells. The shortest win must take at least 4 inputs. Try a key on a side path or two gems in separate rooms. Read docs/FORMAT.md and run node tools/desk-check/local.mjs games/j007.json.",
+  "acceptance": "One original game matching docs/FORMAT.md. Every listed rewrite is necessary for a win. The checker must print ACCEPTED. The creator reviews the instructions, originality and play.",
+  "points": 10,
+  "slot_path": "games/j007.json",
+  "check_kind": "creator",
+  "depends_on": [],
+  "spec": {
+    "max_width": 7,
+    "max_height": 7,
+    "min_moves": 4
+  }
+}

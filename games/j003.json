@@ -1,0 +1,17 @@
+{
+  "id": "j003",
+  "title": "Glacier Relay",
+  "instruction": "Glide into the depot. Push both parcels onto the two pads.",
+  "rows": [
+    "@.~...##",
+    "##...b.#",
+    "##.#..o#",
+    "##.b...#",
+    "##...o.#"
+  ],
+  "rules": [
+    "P ice -> . P glide",
+    "P box clear -> . P box"
+  ],
+  "win": "all boxes on pads"
+}

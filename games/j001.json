@@ -1,0 +1,16 @@
+{
+  "id": "j001",
+  "title": "Firefly Circuit",
+  "instruction": "Gather every spark. Plan your route around the hedges.",
+  "rows": [
+    "g...#.g",
+    ".##.#..",
+    "...@...",
+    ".#.###.",
+    "g....g."
+  ],
+  "rules": [
+    "P gem -> . P"
+  ],
+  "win": "no gems left"
+}

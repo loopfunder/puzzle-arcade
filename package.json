@@ -1,0 +1,16 @@
+{
+  "name": "puzzle-arcade",
+  "private": true,
+  "type": "module",
+  "description": "A playable collection of one-screen rule-rewriting games with exact shortest-win proofs.",
+  "license": "Apache-2.0 AND CC-BY-4.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node tools/desk-check/local.mjs",
+    "registry": "node tools/registry/build-games-index.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}

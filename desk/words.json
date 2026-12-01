@@ -1,0 +1,11 @@
+{
+  "slug": "puzzle-arcade",
+  "title": "Puzzle Arcade",
+  "summary": "Build a one-screen game with a small set of tile rules. Play every game in the shared arcade.",
+  "item_one": "cabinet slot",
+  "item_many": "cabinet slots",
+  "built_one": "game",
+  "built_many": "games",
+  "whole_name": "arcade",
+  "site_label": "Play the arcade"
+}
