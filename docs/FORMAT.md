@@ -88,8 +88,8 @@ The checker reads the item's `max_width`, `max_height` and `min_moves` from the 
 
 The search permits 12,000 distinct positions, including starting and terminal positions, and at most four outgoing transitions each. Discovering position 12,001 rejects the game as **too large to verify**. Tighten the room or remove a movable object. On the finished graph the checker disables each rule in turn. If any winning route survives, that rule is optional. Remove its tiles and rule, or redesign the game to need it. These checks use exact state comparisons.
 
-## Copies and creator review
+## Copies and your own playtest
 
 The checker crops all-wall outer margins, compares four rotations and their reflections, rotates or reflects arrow directions, and sorts the rule list. If no production checks for empty hands or a held key, the two spark rules that accept either hand state count as the same rule. A matching layout and rules in a merged slot rejects the submission. The ID, wording, formatting and selected goal cannot distinguish copies. Renumbering identical parcels, keys or sparks is impossible in this format.
 
-Start with a decision the player must make. Try putting a key down a side passage or placing a parcel where a push in the wrong direction costs room to turn. Check early, then replay the level and shorten the instruction until a newcomer can act on it. The creator reviews the writing, fairness, originality and quality of play.
+Start with a decision the player must make. Try putting a key down a side passage or placing a parcel where a push in the wrong direction costs room to turn. Check early, then replay the level and shorten the instruction until a newcomer can act on it. Nobody reviews a game by hand, so judge the writing, fairness, originality and quality of play yourself before you submit.

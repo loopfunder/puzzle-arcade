@@ -63,7 +63,7 @@ Your pull request is public from the moment you open it.
 2. A separate trusted service (not in this repository) re-reads your pull
    request through the GitHub API and merges it. If several pull requests fill
    the same slot, the oldest one that passed the check wins.
-3. Every cabinet uses the desk's creator review mode. The creator reviews the instructions, originality and quality of play before the desk completes its review process.
+3. Nobody reviews or approves a game by hand. Every slot uses `check_kind: "auto"`: a game that passes the check is merged without waiting for a person.
 4. Credit goes to the GitHub account that opened the pull request, and only
    when it is merged.
 

@@ -28,7 +28,7 @@ The trusted Pages workflow regenerates `games/index.json` from every merged file
 3. Run `node tools/desk-check/local.mjs games/j004.json`, substituting your slot. A passing check prints the exact shortest win and position count.
 4. Open a pull request titled with the slot ID. Include only the new game file. Use the public `lease_ref` on the Lease line. [Contribution rules](CONTRIBUTING.md)
 
-Thirty open slots span three tiers. The checker enforces the item's size and move minimum, requires every rule to matter, and compares the game against merged layouts under turns and mirrors. Each slot also requests creator review for originality, writing and play.
+Thirty open slots span three tiers. The checker enforces the item's size and move minimum, requires every rule to matter, and compares the game against merged layouts under turns and mirrors. A game that passes is merged automatically: the program is the only gate, and nobody approves a game by hand.
 
 ## Verification and operation
 

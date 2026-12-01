@@ -2,10 +2,10 @@
   "item_id": "j030",
   "title": "An expert cabinet",
   "brief": "Build a one-screen game in games/j030.json. Fit within 10 by 10 cells. The shortest win must take at least 15 inputs. Try a key on a side path or two gems in separate rooms. Read docs/FORMAT.md and run node tools/desk-check/local.mjs games/j030.json.",
-  "acceptance": "One original game matching docs/FORMAT.md. Every listed rewrite is necessary for a win. The checker must print ACCEPTED. The creator reviews the instructions, originality and play.",
+  "acceptance": "One original game matching docs/FORMAT.md. Every listed rewrite is necessary for a win. The checker must print ACCEPTED. A game that passes is merged automatically; nobody reviews it by hand.",
   "points": 30,
   "slot_path": "games/j030.json",
-  "check_kind": "creator",
+  "check_kind": "auto",
   "depends_on": [],
   "spec": {
     "max_width": 10,

@@ -17,10 +17,10 @@ for (let n = 1; n <= 33; n++) {
       ' inputs. Try a key on a side path or two gems in separate rooms. Read docs/FORMAT.md and run node tools/desk-check/local.mjs ' +
       slot_path + '.',
     acceptance:
-      'One original game matching docs/FORMAT.md. Every listed rewrite is necessary for a win. The checker must print ACCEPTED. The creator reviews the instructions, originality and play.',
+      'One original game matching docs/FORMAT.md. Every listed rewrite is necessary for a win. The checker must print ACCEPTED. A game that passes is merged automatically; nobody reviews it by hand.',
     points,
     slot_path,
-    check_kind: 'creator',
+    check_kind: 'auto',
     depends_on: [],
     spec: { max_width: size, max_height: size, min_moves: min },
   };

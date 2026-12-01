@@ -16,7 +16,7 @@ test('33 sequential slots, three seeds, ten original verified games per open tie
     assert.equal(item.points, (tier + 1) * 10);
     assert.equal(matchSlot(project, item.slot_path).itemId, id);
     assert.equal(item.item_id, id);
-    assert.equal(item.check_kind, 'creator');
+    assert.equal(item.check_kind, 'auto');
     assert.ok(
       item.brief.includes('docs/FORMAT.md') && item.brief.includes('local.mjs ' + item.slot_path),
     );
