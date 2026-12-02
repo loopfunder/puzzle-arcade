@@ -40,7 +40,11 @@ class Element {
     return this.href;
   }
   getContext() {
-    return { save() {}, restore() {}, translate() {}, rotate() {}, fillRect() {} };
+    // Any 2D drawing call is a no-op here; gradients only need addColorStop.
+    const ctx = new Proxy({}, {
+      get: (target, key) => key in target ? target[key] : () => ({ addColorStop() {} }),
+    });
+    return ctx;
   }
 }
 test('all seed wins through keyboard and direction buttons, deep links, blocked moves, undo and restart', async () => {

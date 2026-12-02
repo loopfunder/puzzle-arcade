@@ -63,7 +63,7 @@ figcaption span { border-left:1px solid; padding-left:6px }
 .screenbar { padding:8px 14px; font-size:.62rem; color:#f0ead9 }
 .screenbar i { width:6px; height:6px; border-radius:50%; background:#ffce70; box-shadow:0 0 8px #d6a553; margin-right:5px }
 .surface { display:grid; justify-items:center; align-items:center; padding:16px; background-color:#172620; background-image:radial-gradient(#314037 1px,transparent 1px); background-size:5px 5px; border-block:1px solid #101b15 }
-#board { display:block; height:auto; max-width:100%; box-shadow:0 0 0 2px #476152; scroll-margin:20px }
+#board { display:block; height:auto; max-width:100%; image-rendering:auto; border-radius:4px; box-shadow:0 0 0 2px #476152,0 10px 24px -8px #050b08cc; scroll-margin:20px }
 .hardware { padding:8px 12px; flex-wrap:wrap }
 .commands,.pad { display:flex; gap:5px }
 .hardware button { background:#e9e6d5; border:1px solid #172920; color:#293b2e; box-shadow:0 2px 0 #16231a; min-height:44px; font:650 .75rem var(--mono) }
