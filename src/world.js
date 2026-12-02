@@ -17,6 +17,7 @@ export class ArcadeWorld {
   sequence = -1;
   ready = false;
   online = false;
+  desk = null;
 
   publish(index, now = Date.now()) {
     if (!Array.isArray(index?.games) || !Array.isArray(index.open)) throw Error('Incomplete shelf');
@@ -79,6 +80,7 @@ export class ArcadeWorld {
 
   offline() {
     this.online = false;
+    this.desk = null;
     this.live.clear();
   }
 
@@ -101,6 +103,24 @@ export class ArcadeWorld {
   }
 }
 
+// Desk ticket numbers from the public board read; null when the read is missing or malformed.
+export function boardCounters(board) {
+  if (board?.project?.slug !== 'puzzle-arcade' || !Array.isArray(board.items) || board.truncated) return null;
+  const { open, merged } = board.counters ?? {};
+  if (![open, merged].every((n) => Number.isInteger(n) && n >= 0)) return null;
+  return { open, merged, tickets: board.items.length, ids: new Set(board.items.map((item) => item?.item_id)) };
+}
+
+// One honest count: founding games are published games that are not desk tickets; contributors' games and
+// the open and ticket numbers come only from the desk. Without the desk, no open or ticket numbers.
+export function countLine(games, desk) {
+  const founding = games.filter((g) => desk ? !desk.ids.has(g.id) : Number(g.id.slice(1)) <= 3).length;
+  const word = (n) => n + (n === 1 ? ' game' : ' games');
+  if (!desk) return word(games.length) + ' built · ' + founding + ' founding';
+  return word(founding + desk.merged) + ' built: ' + founding + ' founding, ' + desk.merged + ' by contributors · ' +
+    desk.open + ' open of ' + desk.tickets + (desk.tickets === 1 ? ' cabinet slot' : ' cabinet slots');
+}
+
 export function statusText(slot) {
   if (slot.state === 'built') return slot.handle ? 'Placed by ' + slot.handle : 'Placed';
   if (slot.state === 'open') return 'Open';
@@ -111,26 +131,20 @@ export function statusText(slot) {
 
 export function replayPlan(slots, rows) {
   const built = new Map(slots.filter((s) => s.game).map((s) => [s.id, s]));
-  const steps = [], covered = new Set(), former = new Set();
+  const steps = [], covered = new Set();
   for (const row of rows) {
     if (!validId(row?.item_id) || !Number.isFinite(Date.parse(row.accepted_at))) continue;
-    const id = row.item_id, historical = Number.isFinite(Date.parse(row.removed_at));
-    const piece = {
-      id,
-      title: row.title || id,
-      handle: handle(row.handle),
-      historical: historical || !built.has(id),
-    };
+    // A removed installation never appears in the public replay; a refill arrives as a normal placement.
+    if (row.removed_at) continue;
+    const id = row.item_id;
+    const piece = { id, title: row.title || id, handle: handle(row.handle), historical: !built.has(id) };
     steps.push({ id, at: row.accepted_at, piece });
-    if (historical) {
-      former.add(id);
-      steps.push({ id, at: row.removed_at, piece, remove: true });
-    } else covered.add(id);
+    covered.add(id);
   }
   for (const [id, slot] of built) {
     if (!covered.has(id)) steps.push({ id, at: slot.at || null, piece: slot });
   }
-  const time = (s) => s.at ? Date.parse(s.at) : former.has(s.id) ? Infinity : -Infinity;
+  const time = (s) => s.at ? Date.parse(s.at) : -Infinity;
   steps.sort((a, b) =>
     time(a) - time(b) || a.id.localeCompare(b.id) || Number(!!a.remove) - Number(!!b.remove)
   );
@@ -140,8 +154,7 @@ export function replayPlan(slots, rows) {
     frame(n) {
       const pieces = new Map();
       for (const s of steps.slice(0, n)) {
-        if (!s.remove) pieces.set(s.id, s.piece);
-        else if (pieces.get(s.id) === s.piece) pieces.delete(s.id);
+        pieces.set(s.id, s.piece);
       }
       return { pieces: n === steps.length ? built : pieces, last: steps[n - 1], end: n === steps.length };
     },

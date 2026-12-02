@@ -1,5 +1,5 @@
 import { playCabinet, readIndex, renderShelf, slotCard, world } from './main.js';
-import { statusText, watchSource } from './world.js';
+import { boardCounters, statusText, watchSource } from './world.js';
 import { makePresence } from './presence.js';
 import { setupReplay } from './playback.js';
 
@@ -239,9 +239,11 @@ const shelfReader = watchSource(async (signal) => {
   if (!signal.aborted) refresh();
 }, () => {});
 const activityReader = watchSource(async (signal) => {
-  const data = await deskRead('activity', AbortSignal.any([signal, AbortSignal.timeout(8000)]), world.cursor);
+  const read = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
+  const [data, board] = await Promise.all([deskRead('activity', read, world.cursor), deskRead('board', read).catch(() => null)]);
   if (!signal.aborted) {
     world.activity(data);
+    world.desk = boardCounters(board);
     refresh();
   }
 }, () => {

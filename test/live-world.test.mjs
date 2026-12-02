@@ -77,7 +77,7 @@ test('release and rejection clear the marker, offline keeps polling the local sh
   assert.equal(calls, 2);
 });
 
-test('replay orders the recorded withdrawal, seeds, unpublished history and replacements deterministically', () => {
+test('replay leaves the recorded withdrawal out and orders seeds, unpublished history and replacements deterministically', () => {
   const w = new ArcadeWorld();
   w.publish(published);
   const history = fixture('timeline').items.reverse();
@@ -85,9 +85,8 @@ test('replay orders the recorded withdrawal, seeds, unpublished history and repl
   assert.equal(plan.frame(0).pieces.size, 0);
   const dates = plan.steps.map((s) => s.at).filter(Boolean).map(Date.parse);
   assert.deepEqual(dates, [...dates].sort((a, b) => a - b));
-  const removed = plan.steps.findIndex((s) => s.id === 'j004' && s.remove);
-  assert.ok(plan.frame(removed).pieces.has('j004'));
-  assert.ok(!plan.frame(removed + 1).pieces.has('j004'));
+  assert.ok(plan.steps.every((s) => !s.remove), 'no removal steps');
+  for (let n = 0; n <= plan.steps.length; n++) assert.ok(!plan.frame(n).pieces.has('j004'), 'the removed cabinet never appears');
   assert.deepEqual([...plan.frame(plan.steps.length).pieces.keys()], ['j001', 'j015']);
   assert.ok(plan.duration <= 40000 && plan.duration <= plan.steps.length * 250);
 });
@@ -131,7 +130,7 @@ test('an aborted late read cannot reschedule a hidden world or replace its newer
   assert.equal(errors, 0);
 });
 
-test('an earlier installation leaving cannot remove a later installation of the same cabinet', () => {
+test('a refill arrives as a normal placement and the removed installation never appears', () => {
   const w = new ArcadeWorld();
   w.publish(published);
   const row = { item_id: 'j015', title: 'Older', accepted_at: '2026-01-01', removed_at: '2026-01-03' };
@@ -142,9 +141,25 @@ test('an earlier installation leaving cannot remove a later installation of the 
     accepted_at: '2026-01-04',
     removed_at: null,
   }]);
-  const n = plan.steps.findIndex((s) => s.remove) + 1;
+  assert.ok(plan.steps.every((s) => !s.remove && !(s.id === 'j015' && s.piece.title === 'Older')));
+  const n = plan.steps.findIndex((s) => s.id === 'j015') + 1;
   assert.equal(plan.frame(n).pieces.get('j015').title, 'Newer');
   assert.deepEqual([...plan.frame(plan.steps.length).pieces.keys()], ['j001', 'j015']);
+});
+
+test('the count line separates founding and contributors\' games and takes open and ticket numbers from the desk', async () => {
+  const { boardCounters, countLine } = await import('../src/world.js');
+  const games = ['j001', 'j002', 'j003', 'j015', 'j016'].map((id) => ({ id }));
+  const items = ['j015', 'j016', 'j017'].map((item_id, i) => ({ item_id, state: i < 2 ? 'merged' : 'open' }));
+  const desk = boardCounters({ project: { slug: 'puzzle-arcade' }, items, counters: { open: 1, merged: 2 } });
+  assert.equal(countLine(games, desk), '5 games built: 3 founding, 2 by contributors · 1 open of 3 cabinet slots');
+  const ahead = boardCounters({ project: { slug: 'puzzle-arcade' }, items, counters: { open: 0, merged: 3 } });
+  assert.match(countLine(games, ahead), /^6 games built: 3 founding, 3 by contributors/, 'a merged ticket counts before its game is published');
+  assert.equal(countLine(games, null), '5 games built · 3 founding', 'no open or ticket numbers without the desk');
+  assert.equal(boardCounters({ project: { slug: 'other' }, items, counters: { open: 1, merged: 2 } }), null);
+  const w = new ArcadeWorld();
+  w.desk = desk; w.offline();
+  assert.equal(w.desk, null, 'an offline desk drops the stale numbers');
 });
 
 test('a lagging catalogue replica cannot reinstall a withdrawn board after another replica reopened it', () => {

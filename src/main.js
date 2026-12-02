@@ -1,6 +1,6 @@
 import { start, step, won } from './engine.js';
 import { describe, draw } from './board.js';
-import { ArcadeWorld, statusText } from './world.js';
+import { ArcadeWorld, countLine, statusText } from './world.js';
 
 export const world = new ArcadeWorld();
 
@@ -263,6 +263,23 @@ function showSlots() {
     s => slotCard(s.card, s), s => JSON.stringify([s.card,s.state,s.handle]));
 }
 filter.onchange = showSlots;
+// The hero leads with the real starting boards of the strongest built cabinets.
+let leadKey;
+function leadPicture(list) {
+  const picks = list.slice(0, 6), key = picks.map((g) => g.id).join();
+  if (key === leadKey || !picks.length) return;
+  leadKey = key;
+  el('lead-grid').replaceChildren(...picks.map((g) => {
+    const link = document.createElement('a'), image = document.createElement('img');
+    link.href = '#' + g.id;
+    link.title = g.title + ' · ' + g.id.toUpperCase();
+    image.src = './thumbs/' + g.id + '.svg';
+    image.width = 160; image.height = 120;
+    image.alt = g.title + ', starting board';
+    link.append(image);
+    return link;
+  }));
+}
 export function renderShelf() {
   const rank = {showcase:0,standard:1,starter:2};
   games = world.slots().filter(s => s.game).map(s => s.game)
@@ -270,6 +287,8 @@ export function renderShelf() {
   shelf(games,card,g => JSON.stringify(g));
   showSlots();
   el('count').textContent = games.length + (games.length === 1 ? ' cabinet' : ' cabinets');
+  el('count-line').textContent = countLine(games, world.desk);
+  leadPicture(games);
   el('browse').hidden = !games.length;
   el('browse').onclick = () => el('library-title').focus();
   el('load').hidden = !!games.length;

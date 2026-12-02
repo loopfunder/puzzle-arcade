@@ -38,6 +38,13 @@ figure { position:relative; min-height:100%; border-left:1px solid var(--line) }
 figure img { position:absolute; width:100%; height:100%; object-fit:cover; object-position:center 58% }
 figcaption { position:absolute; bottom:12px; right:12px; padding:4px 9px; color:#26322a; background:#fff4d9; border:1px solid #6a705f; font-size:.6rem }
 figcaption span { border-left:1px solid; padding-left:6px }
+.lead { background:#21352b }
+.lead-grid { position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:10px; padding:16px 16px 46px }
+.lead-grid a { display:block; min-height:0; border:1px solid #c79d4a; border-radius:3px; background:#2b4236; overflow:hidden }
+.lead-grid a:hover, .lead-grid a:focus-visible { outline:2px solid var(--brass); outline-offset:1px }
+.lead-grid img { position:static; display:block; width:100%; height:100%; object-fit:contain }
+.count-line { margin:12px 0 0; color:var(--soft); font-size:.86rem; font-variant-numeric:tabular-nums }
+.count-line:empty { display:none }
 .floor { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:clamp(24px,3.4vw,52px); align-items:start }
 .sectionhead { padding-bottom:10px; margin-bottom:16px; border-bottom:2px solid var(--ink) }
 .sectionhead h2 { font:500 1.85rem/1.1 var(--serif); letter-spacing:-.04em }
@@ -94,6 +101,7 @@ footer nav { flex-wrap:wrap; font:450 .8rem system-ui,sans-serif }
   .intro-copy .kicker { max-width:60%; font-size:.61rem }
   h1 { max-width:79%; font-size:clamp(2.3rem,10vw,4rem); margin:8px 0 10px }
   figure { position:absolute; right:0; top:0; width:24%; height:70px; min-height:0; border-bottom:1px solid var(--line); border-radius:0 0 0 8px; overflow:hidden }
+  .lead-grid { padding:6px; grid-template-columns:1fr; grid-template-rows:1fr } .lead-grid a:nth-child(n+2) { display:none }
   figcaption { display:none } .lede { font-size:.92rem; max-width:52ch } .join { margin-top:9px }
   .floor { grid-template-columns:1fr; gap:28px } .sectionhead { margin-bottom:12px } .sectionhead h2 { font-size:1.55rem }
   .surface { padding:10px } .hardware { padding:8px; gap:8px } .commands button { padding:4px 6px } .pad button { width:40px } .commands,.pad { gap:3px }
